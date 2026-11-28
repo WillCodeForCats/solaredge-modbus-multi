@@ -217,6 +217,17 @@
         }
       }
     },
+    "detect_timeout_edpc": {
+      "title": "Timeout del controllo dinamico della potenza avanzato (Inverter {device_id})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Timeout del controllo dinamico della potenza avanzato",
+            "description": "L'ID dispositivo inverter {device_id} su {host} non ha risposto dopo diversi tentativi durante la lettura dei dati per i controlli dinamici della potenza avanzati. Queste entità non saranno disponibili finché il problema non sarà risolto.\n\nConferma per tentare nuovamente il rilevamento di questa funzione al prossimo polling. Disabilita l'opzione di rilevamento automatico delle entità aggiuntive se l'inverter ha problemi a leggere questi sensori."
+          }
+        }
+      }
+    },
     "deprecated_yaml_modbus": {
       "title": "Configurazione YAML Modbus non più supportata",
       "description": "La sezione `modbus` sotto `solaredge_modbus_multi` in `configuration.yaml` non è più supportata e viene ignorata. Rimuovila dalla tua configurazione YAML."

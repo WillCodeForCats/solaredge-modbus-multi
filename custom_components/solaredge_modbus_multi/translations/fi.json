@@ -217,6 +217,17 @@
         }
       }
     },
+    "detect_timeout_edpc": {
+      "title": "Laajennetun dynaamisen tehonhallinnan aikakatkaisu (vaihtosuuntaaja {device_id})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Laajennetun dynaamisen tehonhallinnan aikakatkaisu",
+            "description": "Vaihtosuuntaajan laitetunnus {device_id} osoitteessa {host} ei vastannut useiden yritysten jälkeen luettaessa laajennetun dynaamisen tehonhallinnan tietoja. Nämä entiteetit eivät ole käytettävissä, kunnes tämä on ratkaistu.\n\nVahvista yrittääksesi tunnistaa tämän ominaisuuden uudelleen seuraavassa kyselyssä. Poista käytöstä Lisäentiteettien automaattinen tunnistus -asetus, jos vaihtosuuntaajalla on ongelmia näiden antureiden lukemisessa."
+          }
+        }
+      }
+    },
     "deprecated_yaml_modbus": {
       "title": "Modbus YAML -määritystä ei enää tueta",
       "description": "`modbus`-osiota kohdassa `solaredge_modbus_multi` tiedostossa `configuration.yaml` ei enää tueta, ja se ohitetaan. Poista se YAML-määrityksestäsi."

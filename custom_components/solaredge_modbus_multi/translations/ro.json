@@ -217,6 +217,17 @@
         }
       }
     },
+    "detect_timeout_edpc": {
+      "title": "Timeout Control Dinamic Îmbunătățit al Puterii (Invertor {device_id})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Timeout Control Dinamic Îmbunătățit al Puterii",
+            "description": "ID-ul de Dispozitiv al Invertorului {device_id} de la {host} nu a răspuns la citirea datelor pentru Controalele Dinamice Îmbunătățite ale Puterii, după mai multe încercări. Aceste entități sunt indisponibile până la rezolvarea problemei.\n\nConfirmați pentru a încerca detectarea acestei funcții din nou la următoarea interogare. Dezactivați opțiunea Detectare Automată a Entităților Suplimentare dacă invertorul are probleme la citirea acestor senzori."
+          }
+        }
+      }
+    },
     "deprecated_yaml_modbus": {
       "title": "Configurația Modbus YAML Nu Mai Este Acceptată",
       "description": "Secțiunea `modbus` de sub `solaredge_modbus_multi` din `configuration.yaml` nu mai este acceptată și este ignorată. Vă rugăm să o eliminați din configurația YAML."

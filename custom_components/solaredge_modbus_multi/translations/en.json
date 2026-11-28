@@ -217,6 +217,17 @@
         }
       }
     },
+    "detect_timeout_edpc": {
+      "title": "Enhanced Dynamic Power Control Timeout (Inverter {device_id})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Enhanced Dynamic Power Control Timeout",
+            "description": "Inverter Device ID {device_id} at {host} did not respond while reading data for Enhanced Dynamic Power Controls after several attempts. These entities are unavailable until this is resolved.\n\nConfirm to try detecting this feature again on the next poll. Disable the Auto-Detect Additional Entities option if the inverter has trouble trying to read these sensors."
+          }
+        }
+      }
+    },
     "deprecated_yaml_modbus": {
       "title": "Modbus YAML Configuration No Longer Supported",
       "description": "The `modbus` section under `solaredge_modbus_multi` in `configuration.yaml` is no longer supported and is being ignored. Please remove it from your YAML configuration."

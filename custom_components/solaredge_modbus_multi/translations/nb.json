@@ -217,6 +217,17 @@
         }
       }
     },
+    "detect_timeout_edpc": {
+      "title": "Tidsavbrudd for utvidet dynamisk effektkontroll (Omformer {device_id})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Tidsavbrudd for utvidet dynamisk effektkontroll",
+            "description": "Omformer-enhets-ID {device_id} på {host} svarte ikke etter flere forsøk under lesing av data for utvidet dynamisk effektkontroll. Disse enhetene er utilgjengelige til dette er løst.\n\nBekreft for å prøve å oppdage denne funksjonen igjen ved neste avlesning. Deaktiver alternativet for automatisk oppdagelse av flere enheter hvis omformeren har problemer med å lese disse sensorene."
+          }
+        }
+      }
+    },
     "deprecated_yaml_modbus": {
       "title": "Modbus YAML-konfigurasjon støttes ikke lenger",
       "description": "Seksjonen `modbus` under `solaredge_modbus_multi` i `configuration.yaml` støttes ikke lenger og blir ignorert. Fjern den fra YAML-konfigurasjonen din."

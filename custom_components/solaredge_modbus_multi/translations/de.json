@@ -217,6 +217,17 @@
         }
       }
     },
+    "detect_timeout_edpc": {
+      "title": "Erweiterte dynamische Leistungssteuerung Zeitlimit (Wechselrichter {device_id})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Erweiterte dynamische Leistungssteuerung Zeitlimit",
+            "description": "Wechselrichter-Geräte-ID {device_id} bei {host} reagierte nach mehreren Versuchen nicht beim Lesen von Daten für die erweiterte dynamische Leistungssteuerung. Diese Entitäten sind nicht verfügbar, bis dies behoben ist.\n\nBestätigen, um die Erkennung dieser Funktion beim nächsten Abruf erneut zu versuchen. Deaktivieren Sie die Option zur automatischen Erkennung zusätzlicher Entitäten, wenn der Wechselrichter Probleme beim Lesen dieser Sensoren hat."
+          }
+        }
+      }
+    },
     "deprecated_yaml_modbus": {
       "title": "Modbus-YAML-Konfiguration wird nicht mehr unterstützt",
       "description": "Der Abschnitt `modbus` unter `solaredge_modbus_multi` in der `configuration.yaml` wird nicht mehr unterstützt und wird ignoriert. Bitte entfernen Sie ihn aus Ihrer YAML-Konfiguration."

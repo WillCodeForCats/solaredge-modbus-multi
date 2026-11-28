@@ -217,6 +217,17 @@
         }
       }
     },
+    "detect_timeout_edpc": {
+      "title": "Továbbfejlesztett Dinamikus Teljesítményvezérlés Időtúllépése (Inverter {device_id})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Továbbfejlesztett Dinamikus Teljesítményvezérlés Időtúllépése",
+            "description": "A(z) {device_id} inverter eszközazonosító a(z) {host} címen több próbálkozás után sem válaszolt a Továbbfejlesztett Dinamikus Teljesítményvezérlők adatainak olvasásakor. Ezek az entitások nem érhetők el, amíg ez meg nem oldódik.\n\nErősítse meg, hogy a funkció felismerését a következő lekérdezéskor újra megpróbálja. Tiltsa le a További Entitások Automatikus Felismerése opciót, ha az inverternek problémái vannak ezen érzékelők olvasásával."
+          }
+        }
+      }
+    },
     "deprecated_yaml_modbus": {
       "title": "A Modbus YAML Konfiguráció Már Nem Támogatott",
       "description": "A `modbus` szakasz a `solaredge_modbus_multi` alatt a `configuration.yaml` fájlban már nem támogatott, és figyelmen kívül lesz hagyva. Kérjük, távolítsa el a YAML konfigurációjából."

@@ -217,6 +217,17 @@
         }
       }
     },
+    "detect_timeout_edpc": {
+      "title": "Tidsgräns för utökad dynamisk effektstyrning (växelriktare {device_id})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Tidsgräns för utökad dynamisk effektstyrning",
+            "description": "Växelriktarens enhets-ID {device_id} på {host} svarade inte vid läsning av data för utökad dynamisk effektstyrning efter flera försök. Dessa entiteter är otillgängliga tills detta är löst.\n\nBekräfta för att försöka identifiera denna funktion igen vid nästa avfrågning. Inaktivera alternativet Automatisk identifiering av ytterligare entiteter om växelriktaren har problem med att läsa dessa sensorer."
+          }
+        }
+      }
+    },
     "deprecated_yaml_modbus": {
       "title": "Modbus YAML-konfiguration stöds inte längre",
       "description": "Avsnittet `modbus` under `solaredge_modbus_multi` i `configuration.yaml` stöds inte längre och ignoreras. Ta bort det från din YAML-konfiguration."

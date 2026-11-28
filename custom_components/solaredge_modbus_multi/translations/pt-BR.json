@@ -217,6 +217,17 @@
         }
       }
     },
+    "detect_timeout_edpc": {
+      "title": "Tempo Limite do Controle Dinâmico de Energia Aprimorado (Inversor {device_id})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Tempo Limite do Controle Dinâmico de Energia Aprimorado",
+            "description": "O ID de Dispositivo do Inversor {device_id} em {host} não respondeu ao ler dados dos Controles Dinâmicos de Energia Aprimorados após várias tentativas. Essas entidades ficarão indisponíveis até que isso seja resolvido.\n\nConfirme para tentar detectar esse recurso novamente na próxima sondagem. Desative a opção Detecção Automática de Entidades Adicionais se o inversor tiver problemas para ler esses sensores."
+          }
+        }
+      }
+    },
     "deprecated_yaml_modbus": {
       "title": "Configuração YAML do Modbus Não É Mais Suportada",
       "description": "A seção `modbus` em `solaredge_modbus_multi` no `configuration.yaml` não é mais suportada e está sendo ignorada. Remova-a da sua configuração YAML."
