@@ -42,6 +42,9 @@ async def async_setup_entry(
 
         if hub.option_detect_extras:
             entities.append(SolarEdgeGridControl(inverter, config_entry, coordinator))
+            entities.append(
+                SolarEdgeDynamicPowerControl(inverter, config_entry, coordinator)
+            )
 
     if entities:
         async_add_entities(entities)
@@ -172,5 +175,56 @@ class SolarEdgeGridControl(SolarEdgeSwitchBase):
 
         await self._platform.write(
             self._platform.advanced_power_control_data, "AdvPwrCtrlEn", 0x0
+        )
+        self.coordinator.async_update_listeners()
+
+
+class SolarEdgeDynamicPowerControl(SolarEdgeSwitchBase):
+    """Enhanced Dynamic Power Control enable switch."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_name = "Dynamic Power Control"
+
+    def __init__(self, platform, config_entry, coordinator):
+        """Initialize the entity."""
+        super().__init__(platform, config_entry, coordinator)
+        self._attr_unique_id = f"{platform.uid_base}_dyn_pwr_ctrl"
+
+    @property
+    def entity_registry_enabled_default(self) -> bool:
+        """Return the entity registry enabled default."""
+        return self._platform.has_enhanced_power_control is True
+
+    @property
+    def available(self) -> bool:
+        """Return the available."""
+        value = self._platform.enhanced_power_control_data.Enable
+        return (
+            super().available
+            and self._platform.has_enhanced_power_control
+            and value is not None
+            and value in (0x0, 0x1)
+        )
+
+    @property
+    def is_on(self) -> bool:
+        """Return True if on."""
+        return self._platform.enhanced_power_control_data.Enable == 0x1
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Turn on."""
+        _LOGGER.debug("set %s to 0x1", self.unique_id)
+
+        await self._platform.write(
+            self._platform.enhanced_power_control_data, "Enable", 0x1
+        )
+        self.coordinator.async_update_listeners()
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Turn off."""
+        _LOGGER.debug("set %s to 0x0", self.unique_id)
+
+        await self._platform.write(
+            self._platform.enhanced_power_control_data, "Enable", 0x0
         )
         self.coordinator.async_update_listeners()
