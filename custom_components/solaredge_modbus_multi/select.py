@@ -10,6 +10,8 @@ from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import (
+    ACTIVE_REACTIVE_PREFERENCE,
+    COSPHI_Q_PREFERENCE,
     LIMIT_CONTROL,
     LIMIT_CONTROL_MODE,
     REACTIVE_POWER_CONFIG,
@@ -57,6 +59,12 @@ async def async_setup_entry(
         if hub.option_detect_extras:
             entities.append(
                 SolarEdgeReactivePowerMode(inverter, config_entry, coordinator)
+            )
+            entities.append(
+                SolarEdgeActiveReactivePreference(inverter, config_entry, coordinator)
+            )
+            entities.append(
+                SolarEdgeCosPhiQPreference(inverter, config_entry, coordinator)
             )
 
     if hub.option_virtual_system:
@@ -387,3 +395,71 @@ class SolarEdgeReactivePowerMode(SolarEdgeSelectBase):
             self._platform.advanced_power_control_data, "ReactivePwrConfig", new_mode
         )
         self.coordinator.async_update_listeners()
+
+
+class SolarEdgeEnhancedPowerControlSelect(SolarEdgeSelectBase):
+    """Enhanced Dynamic Power Control: uint16 option register."""
+
+    _field: str
+    _options: dict[int, str]
+
+    def __init__(self, platform, config_entry, coordinator):
+        """Initialize the entity."""
+        super().__init__(platform, config_entry, coordinator)
+        self._attr_options = list(self._options.values())
+
+    @property
+    def available(self) -> bool:
+        """Return the available."""
+        value = getattr(self._platform.enhanced_power_control_data, self._field)
+        return (
+            super().available
+            and self._platform.has_enhanced_power_control is True
+            and value is not None
+            and value in self._options
+        )
+
+    @property
+    def current_option(self) -> str:
+        """Return the current option."""
+        return self._options[
+            getattr(self._platform.enhanced_power_control_data, self._field)
+        ]
+
+    async def async_select_option(self, option: str) -> None:
+        """Select option."""
+        _LOGGER.debug("set %s to %s", self.unique_id, option)
+        await self._platform.write(
+            self._platform.enhanced_power_control_data,
+            self._field,
+            get_key(self._options, option),
+        )
+        self.coordinator.async_update_listeners()
+
+
+class SolarEdgeActiveReactivePreference(SolarEdgeEnhancedPowerControlSelect):
+    """Enhanced Dynamic Power Control: which power limit the inverter meets first."""
+
+    _field = "ActiveReactivePreference"
+    _options = ACTIVE_REACTIVE_PREFERENCE
+    _attr_name = "Active/Reactive Preference"
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(self, platform, config_entry, coordinator):
+        """Initialize the entity."""
+        super().__init__(platform, config_entry, coordinator)
+        self._attr_unique_id = f"{platform.uid_base}_active_reactive_preference"
+
+
+class SolarEdgeCosPhiQPreference(SolarEdgeEnhancedPowerControlSelect):
+    """Enhanced Dynamic Power Control: reactive power controlled by CosPhi or Q."""
+
+    _field = "CosPhiQPreference"
+    _options = COSPHI_Q_PREFERENCE
+    _attr_name = "CosPhi/Q Preference"
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(self, platform, config_entry, coordinator):
+        """Initialize the entity."""
+        super().__init__(platform, config_entry, coordinator)
+        self._attr_unique_id = f"{platform.uid_base}_cosphi_q_preference"
