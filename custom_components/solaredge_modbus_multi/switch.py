@@ -201,7 +201,7 @@ class SolarEdgeDynamicPowerControl(SolarEdgeSwitchBase):
         value = self._platform.enhanced_power_control_data.Enable
         return (
             super().available
-            and self._platform.has_enhanced_power_control
+            and self._platform.has_enhanced_power_control is True
             and value is not None
             and value in (0x0, 0x1)
         )
