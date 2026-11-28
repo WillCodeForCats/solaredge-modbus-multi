@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import math
 
 from homeassistant.components.number import NumberEntity
 from homeassistant.const import (
@@ -10,6 +11,7 @@ from homeassistant.const import (
     UnitOfElectricCurrent,
     UnitOfEnergy,
     UnitOfPower,
+    UnitOfReactivePower,
     UnitOfTime,
 )
 from homeassistant.core import HomeAssistant
@@ -517,6 +519,45 @@ class SolarEdgeCosPhiSet(SolarEdgeNumberBase):
             "I_CosPhi",
             float(value),
             count_write=False,
+        )
+        self.coordinator.async_update_listeners()
+
+
+class SolarEdgeEnhancedPowerControlNumber(SolarEdgeNumberBase):
+    """Enhanced Dynamic Power Control: float32 setting."""
+
+    _field: str
+    _count_write = True
+    _precision = 0
+
+    @property
+    def available(self) -> bool:
+        """Return the available."""
+        value = getattr(self._platform.enhanced_power_control_data, self._field)
+        return (
+            super().available
+            and self._platform.has_enhanced_power_control is True
+            and value is not None
+            and float_to_hex(value) != hex(SunSpecNotImpl.FLOAT32)
+            and self.native_min_value <= value <= self.native_max_value
+        )
+
+    @property
+    def native_value(self) -> float:
+        """Return the native value."""
+        value = getattr(self._platform.enhanced_power_control_data, self._field)
+        if self._precision == 0:
+            return round(value)
+        return round(value, self._precision)
+
+    async def async_set_native_value(self, value: float) -> None:
+        """Set native value."""
+        _LOGGER.debug("set %s to %s", self.unique_id, value)
+        await self._platform.write(
+            self._platform.enhanced_power_control_data,
+            self._field,
+            float(value),
+            count_write=self._count_write,
         )
         self.coordinator.async_update_listeners()
 
