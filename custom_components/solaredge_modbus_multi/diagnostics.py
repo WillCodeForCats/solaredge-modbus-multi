@@ -61,6 +61,7 @@ def _inverter_model(inverter) -> dict[str, Any]:
         model[f"mmppt_{unit_index}"] = component_to_dict(mmppt_unit_data)
     model.update(component_to_dict(inverter.global_power_control_data))
     model.update(component_to_dict(inverter.advanced_power_control_data))
+    model.update(component_to_dict(inverter.enhanced_power_control_data))
     model.update(component_to_dict(inverter.site_limit_control_data))
     return model
 
@@ -85,6 +86,7 @@ async def async_get_config_entry_diagnostics(
                 "device_info": inverter.device_info,
                 "global_power_control": inverter.global_power_control,
                 "advanced_power_control": inverter.advanced_power_control,
+                "enhanced_power_control": inverter.enhanced_power_control,
                 "site_limit_control": inverter.site_limit_control,
                 "common": component_to_dict(inverter.inverter_common),
                 "model": format_values(_inverter_model(inverter)),
@@ -99,6 +101,7 @@ async def async_get_config_entry_diagnostics(
                 "has_storage_control": inverter.has_storage_control,
                 "has_global_power_control": inverter.has_global_power_control,
                 "has_advanced_power_control": inverter.has_advanced_power_control,
+                "has_enhanced_power_control": inverter.has_enhanced_power_control,
                 "has_site_limit_control": inverter.has_site_limit_control,
             }
         }
