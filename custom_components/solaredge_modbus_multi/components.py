@@ -301,8 +301,8 @@ class AdvancedPowerControl(WriteCachedComponent):
     DisconnectAtZeroPwrLim = float32(61864, word_order="little", writable=True)
 
 
-class EnhancedDynamicPowerControl(Component):
-    """Enhanced Dynamic Power Control.
+class EnhancedDynamicPowerControl(WriteCachedComponent):
+    """Enhanced Dynamic Power Control, read every polling cycle.
 
     DynamicActivePowerLimit, DynamicReactivePowerRef, and DynamicCosPhiRef
     should use count_write=False since they are not saved to the inverter.
