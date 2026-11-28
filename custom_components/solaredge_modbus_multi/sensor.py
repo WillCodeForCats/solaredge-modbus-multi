@@ -2055,7 +2055,7 @@ class SolarEdgeEnhancedPowerControlBlock(SolarEdgeSensorBase):
     @property
     def available(self) -> bool:
         """Return the available."""
-        return super().available and self._platform.has_enhanced_power_control
+        return super().available and self._platform.has_enhanced_power_control is True
 
 
 class SolarEdgeMaxActivePower(SolarEdgeEnhancedPowerControlBlock):
