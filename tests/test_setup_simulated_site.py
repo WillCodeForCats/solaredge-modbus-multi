@@ -11,6 +11,7 @@ from unittest.mock import MagicMock, patch
 from homeassistant.components.diagnostics import REDACTED
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_UNAVAILABLE
+from homeassistant.exceptions import ConfigEntryError, HomeAssistantError
 from homeassistant.helpers import (
     device_registry as dr,
     entity_registry as er,
@@ -300,7 +301,7 @@ async def test_enhanced_power_control_child_device(hass, connection):
     child = device_of("switch", f"{inv}_dyn_pwr_ctrl")
     assert child.name == "Enhanced Dynamic Power Control"
     assert child.identifiers == {(DOMAIN, f"{inv}_edpc")}
-    assert child.parent_device_id == inverter_1.device_id
+    assert child.parent_device_id == inverter_1.device_registry_id
 
     for platform, unique_id in (
         ("sensor", f"{inv}_max_active_power"),
@@ -311,7 +312,7 @@ async def test_enhanced_power_control_child_device(hass, connection):
 
     # entities outside the block stay on the inverter device
     parent = device_of("number", f"{inv}_active_power_limit_set")
-    assert parent.id == inverter_1.device_id
+    assert parent.id == inverter_1.device_registry_id
     assert parent.identifiers == {(DOMAIN, inv)}
 
 
@@ -331,7 +332,7 @@ def test_register_inverter_devices_keeps_the_device_id(hass, has_from_info):
     with patch.object(dr, "async_get", return_value=registry):
         _async_register_inverter_devices(hass, entry, hub)
 
-    assert inverter.device_id == "device-1"
+    assert inverter.device_registry_id == "device-1"
     if has_from_info:
         registry.async_get_or_create_from_info.assert_called_once_with(
             config_entry_id="entry1", device_info=inverter.device_info
@@ -341,3 +342,19 @@ def test_register_inverter_devices_keeps_the_device_id(hass, has_from_info):
         registry.async_get_or_create.assert_called_once_with(
             config_entry_id="entry1", identifiers={(DOMAIN, "inv")}
         )
+
+
+def test_register_inverter_devices_stops_setup_on_error(hass):
+    """A device registry error stops setup with the inverter's unit ID."""
+    registry = MagicMock(spec=["async_get_or_create"])
+    registry.async_get_or_create.side_effect = HomeAssistantError("bad info")
+    inverter = SimpleNamespace(
+        inverter_unit_id=3, device_info={"identifiers": {(DOMAIN, "inv")}}
+    )
+    hub = SimpleNamespace(inverters=[inverter])
+
+    with (
+        patch.object(dr, "async_get", return_value=registry),
+        pytest.raises(ConfigEntryError, match="I3: could not register device"),
+    ):
+        _async_register_inverter_devices(hass, SimpleNamespace(entry_id="entry1"), hub)
