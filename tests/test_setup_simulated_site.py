@@ -114,6 +114,7 @@ async def test_setup_finds_every_device(hass, connection):
     assert inverter_1.has_battery is True
     assert inverter_1.has_global_power_control is True
     assert inverter_1.has_advanced_power_control is True
+    assert inverter_1.has_enhanced_power_control is True
     assert inverter_1.has_site_limit_control is True
     assert inverter_1.has_storage_control is True
 
@@ -122,6 +123,7 @@ async def test_setup_finds_every_device(hass, connection):
     assert inverter_2.has_battery is False
     assert inverter_2.has_global_power_control is False
     assert inverter_2.has_advanced_power_control is False
+    assert inverter_2.has_enhanced_power_control is False
     assert inverter_2.has_site_limit_control is False
     assert inverter_2.has_storage_control is False
 
@@ -165,6 +167,16 @@ async def test_sensor_values(hass, connection):
         f"{inv}_rrcr": "5",
         f"{inv}_active_power_limit": "100",
         f"{inv}_cosphi": "1.0",
+        f"{inv}_max_active_power": "10000.0",
+        f"{inv}_max_reactive_power": "6000.0",
+        f"switch:{inv}_dyn_pwr_ctrl": "on",
+        f"select:{inv}_active_reactive_preference": "Active Power",
+        f"select:{inv}_cosphi_q_preference": "CosPhi",
+        f"number:{inv}_dynamic_power_active_limit": "8000",
+        f"number:{inv}_dynamic_power_command_timeout": "60",
+        f"number:{inv}_phi_change_rate": "1.5",
+        f"number:{inv}_dynamic_active_power_limit": "100",
+        f"number:{inv}_dynamic_cosphi_ref": "1.0",
         f"{inv}_dc_current_mmppt0": "6.25",
         f"{inv}_dc_voltage_mmppt1": "400.0",
         f"{inv}_dc_power_mmppt0": "2500",
@@ -187,6 +199,10 @@ async def test_sensor_values(hass, connection):
     inv2 = "SE5000H_7E654321"
     for unique_id in (
         f"{inv2}_rrcr",
+        f"{inv2}_max_active_power",
+        f"switch:{inv2}_dyn_pwr_ctrl",
+        f"number:{inv2}_dynamic_active_power_limit",
+        f"select:{inv2}_cosphi_q_preference",
         f"number:{inv2}_power_reduce",
         f"select:{inv2}_limit_control_mode",
         f"select:{inv2}_storage_control_mode",
@@ -257,6 +273,9 @@ async def test_diagnostics(hass, connection):
     # ints and floats are shown as hex, the MMPPT units as nested dicts
     assert inverter["model"]["AC_Power"] == hex(4950)
     assert inverter["model"]["I_CosPhi"] == "0x3f800000"
+    assert inverter["model"]["MaxActivePower"] == "0x461c4000"
+    assert inverter["enhanced_power_control"] is True
+    assert data["inverter_unit_id_2"]["enhanced_power_control"] is False
     assert inverter["model"]["mmppt_1"]["DCW"] == hex(2500)
     assert inverter["model"]["mmppt_1"]["IDStr"] == "MPPT"
     assert data["battery_id_I1_B1"]["model"]["B_SOE"] == "0x42480000"
