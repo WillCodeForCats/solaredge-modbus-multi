@@ -99,21 +99,21 @@ class TestCheckDependencyVersions:
 class TestCheckHaVersion:
     """Test check HA version."""
 
-    @pytest.mark.parametrize("version", ["2026.10.0", "2026.10.4", "2027.1.0"])
+    @pytest.mark.parametrize("version", ["2026.9.0", "2026.10.4", "2027.1.0"])
     def test_passes_at_or_above_the_floor(self, version):
         """Test passes at or above the floor."""
         with (
-            patch(f"{INIT}.HA_REQUIRED_VERSION", "2026.10.0"),
+            patch(f"{INIT}.HA_REQUIRED_VERSION", "2026.9.0"),
             patch(f"{INIT}.HA_VERSION", version),
         ):
             _check_ha_version()
 
-    @pytest.mark.parametrize("version", ["2025.12.1", "2026.8.0", "2026.10.0b1"])
+    @pytest.mark.parametrize("version", ["2025.12.1", "2026.8.0", "2026.9.0b1"])
     def test_older_home_assistant_raises(self, version):
         """Test older home assistant raises."""
         with (
-            patch(f"{INIT}.HA_REQUIRED_VERSION", "2026.10.0"),
+            patch(f"{INIT}.HA_REQUIRED_VERSION", "2026.9.0"),
             patch(f"{INIT}.HA_VERSION", version),
-            pytest.raises(ConfigEntryError, match="2026.10.0 or newer is required"),
+            pytest.raises(ConfigEntryError, match="2026.9.0 or newer is required"),
         ):
             _check_ha_version()
