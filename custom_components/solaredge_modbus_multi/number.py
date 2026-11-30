@@ -20,7 +20,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import BatteryLimit, SunSpecNotImpl
 from .coordinator import SolarEdgeConfigEntry
-from .entity import SolarEdgeEntity
+from .entity import SolarEdgeEnhancedPowerControlEntity, SolarEdgeEntity
 from .helpers import float_to_hex
 
 _LOGGER = logging.getLogger(__name__)
@@ -563,7 +563,9 @@ class SolarEdgeCosPhiSet(SolarEdgeNumberBase):
         self.coordinator.async_update_listeners()
 
 
-class SolarEdgeEnhancedPowerControlNumber(SolarEdgeNumberBase):
+class SolarEdgeEnhancedPowerControlNumber(
+    SolarEdgeEnhancedPowerControlEntity, SolarEdgeNumberBase
+):
     """Enhanced Dynamic Power Control: float32 setting."""
 
     _field: str
@@ -700,7 +702,7 @@ class SolarEdgeEnhancedActivePowerLimit(SolarEdgeEnhancedPowerLimitNumber):
     _attr_native_unit_of_measurement = UnitOfPower.WATT
     _attr_native_min_value = 0
     _attr_icon = "mdi:lightning-bolt"
-    _attr_name = "Dynamic Power Active Limit"
+    _attr_name = "Active Power Limit"
 
     def __init__(self, platform, config_entry, coordinator):
         """Initialize the entity."""
@@ -716,7 +718,7 @@ class SolarEdgeEnhancedReactivePowerLimit(SolarEdgeEnhancedPowerLimitNumber):
     _attr_native_unit_of_measurement = UnitOfReactivePower.VOLT_AMPERE_REACTIVE
     _attr_native_min_value = 0
     _attr_icon = "mdi:lightning-bolt"
-    _attr_name = "Dynamic Power Reactive Limit"
+    _attr_name = "Reactive Power Limit"
     _attr_entity_registry_enabled_default = False
 
     def __init__(self, platform, config_entry, coordinator):
@@ -734,7 +736,7 @@ class SolarEdgeEnhancedCommandTimeout(SolarEdgeEnhancedPowerControlNumber):
     _attr_native_unit_of_measurement = UnitOfTime.SECONDS
     _attr_mode = "box"
     _attr_icon = "mdi:clock-end"
-    _attr_name = "Dynamic Power Command Timeout"
+    _attr_name = "Command Timeout"
 
     def __init__(self, platform, config_entry, coordinator):
         """Initialize the entity."""

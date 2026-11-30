@@ -21,7 +21,7 @@ from .const import (
     SunSpecNotImpl,
 )
 from .coordinator import SolarEdgeConfigEntry
-from .entity import SolarEdgeEntity
+from .entity import SolarEdgeEnhancedPowerControlEntity, SolarEdgeEntity
 from .virtual_select import async_virtual_system_select_entities
 
 _LOGGER = logging.getLogger(__name__)
@@ -397,7 +397,9 @@ class SolarEdgeReactivePowerMode(SolarEdgeSelectBase):
         self.coordinator.async_update_listeners()
 
 
-class SolarEdgeEnhancedPowerControlSelect(SolarEdgeSelectBase):
+class SolarEdgeEnhancedPowerControlSelect(
+    SolarEdgeEnhancedPowerControlEntity, SolarEdgeSelectBase
+):
     """Enhanced Dynamic Power Control: uint16 option register."""
 
     _field: str

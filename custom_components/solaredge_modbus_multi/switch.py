@@ -12,7 +12,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import SunSpecNotImpl
 from .coordinator import SolarEdgeConfigEntry
-from .entity import SolarEdgeEntity
+from .entity import SolarEdgeEnhancedPowerControlEntity, SolarEdgeEntity
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -179,11 +179,13 @@ class SolarEdgeGridControl(SolarEdgeSwitchBase):
         self.coordinator.async_update_listeners()
 
 
-class SolarEdgeDynamicPowerControl(SolarEdgeSwitchBase):
+class SolarEdgeDynamicPowerControl(
+    SolarEdgeEnhancedPowerControlEntity, SolarEdgeSwitchBase
+):
     """Enhanced Dynamic Power Control enable switch."""
 
     _attr_entity_category = EntityCategory.CONFIG
-    _attr_name = "Dynamic Power Control"
+    _attr_name = "Enabled"
 
     def __init__(self, platform, config_entry, coordinator):
         """Initialize the entity."""

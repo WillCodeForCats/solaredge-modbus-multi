@@ -15,6 +15,7 @@ from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.device_registry import ChildDeviceInfo
 from homeassistant.helpers.entity import DeviceInfo
 from modbus_connection.exceptions import (
     IllegalDataAddressError,
@@ -860,6 +861,8 @@ class SolarEdgeInverter:
         """Initialize the solar edge inverter."""
         self.inverter_unit_id = device_id
         self.hub = hub
+        # Device registry id, set in async_setup_entry before the platforms load
+        self.device_id: str | None = None
         self.mmppt_units = []
         self.has_parent = False
         self.has_battery = None
@@ -1556,6 +1559,15 @@ class SolarEdgeInverter:
             serial_number=self.serial,
             sw_version=self.fw_version,
             hw_version=self.option,
+        )
+
+    @property
+    def enhanced_power_control_device_info(self) -> ChildDeviceInfo:
+        """Return the device info of the Enhanced Dynamic Power Control child."""
+        return ChildDeviceInfo(
+            identifiers={(DOMAIN, f"{self.uid_base}_edpc")},
+            name="Enhanced Dynamic Power Control",
+            parent_device_id=self.device_id,
         )
 
     @property

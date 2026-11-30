@@ -64,7 +64,11 @@ from .const import (
     SunSpecNotImpl,
 )
 from .coordinator import SolarEdgeConfigEntry
-from .entity import SolarEdgeCauseEntity, SolarEdgeEntity
+from .entity import (
+    SolarEdgeCauseEntity,
+    SolarEdgeEnhancedPowerControlEntity,
+    SolarEdgeEntity,
+)
 from .helpers import (
     float_to_hex,
     inverter_vendor_status,
@@ -2042,7 +2046,9 @@ class SolarEdgeCosPhi(SolarEdgeGlobalPowerControlBlock):
         return round(self._platform.global_power_control_data.I_CosPhi, 1)
 
 
-class SolarEdgeEnhancedPowerControlBlock(SolarEdgeSensorBase):
+class SolarEdgeEnhancedPowerControlBlock(
+    SolarEdgeEnhancedPowerControlEntity, SolarEdgeSensorBase
+):
     """Representation of a solar edge enhanced dynamic power control block."""
 
     _attr_entity_category = EntityCategory.DIAGNOSTIC
