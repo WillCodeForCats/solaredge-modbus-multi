@@ -11,8 +11,12 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
 from homeassistant.const import PERCENTAGE, UnitOfEnergy
+from modbus_connection.mock import MockModbusConnection
 import pytest
 
+from custom_components.solaredge_modbus_multi.components import (
+    EnhancedDynamicPowerControl,
+)
 from custom_components.solaredge_modbus_multi.const import SunSpecNotImpl
 from custom_components.solaredge_modbus_multi.number import (
     SolarEdgeActivePowerLimitSet,
@@ -658,12 +662,22 @@ def test_dynamic_power_command_timeout_accepts_full_uint32_range():
     assert entity.native_value == SunSpecNotImpl.UINT32
 
 
-def test_phi_change_rate_accepts_pi():
-    """Pi, the top of the range, is available."""
-    platform = _platform()
-    platform.enhanced_power_control_data.PhiChangeRate = math.pi
+async def test_phi_change_rate_max_survives_the_float32_register():
+    """The max read back from the float32 register is still available."""
+    entity = SolarEdgePhiChangeRate(_platform(), None, _coordinator())
+    connection = MockModbusConnection()
+    component = EnhancedDynamicPowerControl(connection.for_unit(1))
+    for index, word in enumerate(
+        EnhancedDynamicPowerControl.PhiChangeRate.encode(entity.native_max_value)
+    ):
+        connection.for_unit(1).holding[62240 + index] = word
+    await component.async_update()
+
+    platform = _platform(enhanced_power_control_data=component)
     entity = SolarEdgePhiChangeRate(platform, None, _coordinator())
 
+    assert component.PhiChangeRate == entity.native_max_value
+    assert component.PhiChangeRate > math.pi
     assert entity.available
     assert entity.native_value == 3.14
 
