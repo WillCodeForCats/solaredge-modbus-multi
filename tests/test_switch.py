@@ -329,11 +329,11 @@ def test_dynamic_power_control_identity():
 
 @pytest.mark.parametrize("supported", [True, False, None])
 def test_dynamic_power_control_enabled_default(supported):
-    """Enabled by default only when the inverter has enhanced power control."""
+    """Enabled by default, whether or not detection found the block."""
     entity = SolarEdgeDynamicPowerControl(
         _enhanced_platform(supported=supported), None, _coordinator()
     )
-    assert entity.entity_registry_enabled_default is (supported is True)
+    assert entity.entity_registry_enabled_default is True
 
 
 @pytest.mark.parametrize(
