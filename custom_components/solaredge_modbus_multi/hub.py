@@ -861,8 +861,7 @@ class SolarEdgeInverter:
         """Initialize the solar edge inverter."""
         self.inverter_unit_id = device_id
         self.hub = hub
-        # Device registry id, set in async_setup_entry before the platforms load
-        self.device_id: str | None = None
+        self.device_registry_id: str | None = None
         self.mmppt_units = []
         self.has_parent = False
         self.has_battery = None
@@ -1567,7 +1566,7 @@ class SolarEdgeInverter:
         return ChildDeviceInfo(
             identifiers={(DOMAIN, f"{self.uid_base}_edpc")},
             name="Enhanced Dynamic Power Control",
-            parent_device_id=self.device_id,
+            parent_device_id=self.device_registry_id,
         )
 
     @property
