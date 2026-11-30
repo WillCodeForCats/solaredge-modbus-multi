@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import math
+import struct
 
 from homeassistant.components.number import NumberEntity
 from homeassistant.const import (
@@ -26,6 +27,8 @@ from .helpers import float_to_hex
 _LOGGER = logging.getLogger(__name__)
 
 PARALLEL_UPDATES = 1
+
+FLOAT32_PI: float = struct.unpack("<f", struct.pack("<f", math.pi))[0]
 
 
 async def async_setup_entry(
@@ -894,7 +897,7 @@ class SolarEdgePhiChangeRate(SolarEdgeEnhancedPowerControlNumber):
     _precision = 2
     _attr_native_unit_of_measurement = "rad/min"
     _attr_native_min_value = 0
-    _attr_native_max_value = math.pi
+    _attr_native_max_value = FLOAT32_PI
     _attr_native_step = 0.01
     _attr_icon = "mdi:angle-acute"
     _attr_name = "Phi Change Rate"
