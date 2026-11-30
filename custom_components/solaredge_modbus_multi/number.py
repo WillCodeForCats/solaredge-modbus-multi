@@ -624,11 +624,6 @@ class SolarEdgeDynamicActivePowerLimit(SolarEdgeEnhancedPowerControlNumber):
         super().__init__(platform, config_entry, coordinator)
         self._attr_unique_id = f"{platform.uid_base}_dynamic_active_power_limit"
 
-    @property
-    def entity_registry_enabled_default(self) -> bool:
-        """Return the entity registry enabled default."""
-        return self._platform.has_enhanced_power_control is True
-
 
 class SolarEdgeDynamicReactivePowerRef(SolarEdgeEnhancedPowerControlNumber):
     """Enhanced Dynamic Power Control: Dynamic Reactive Power Ref."""

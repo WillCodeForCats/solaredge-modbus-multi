@@ -193,11 +193,6 @@ class SolarEdgeDynamicPowerControl(
         self._attr_unique_id = f"{platform.uid_base}_dyn_pwr_ctrl"
 
     @property
-    def entity_registry_enabled_default(self) -> bool:
-        """Return the entity registry enabled default."""
-        return self._platform.has_enhanced_power_control is True
-
-    @property
     def available(self) -> bool:
         """Return the available."""
         value = self._platform.enhanced_power_control_data.Enable
