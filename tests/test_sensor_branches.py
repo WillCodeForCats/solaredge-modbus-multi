@@ -323,9 +323,9 @@ def test_inverter_rating_sensor_available(
 def test_inverter_rating_sensor_enabled_default(
     cls, field, suffix, device_class, unit, supported
 ):
-    """Enabled by default only when the inverter has enhanced power control."""
+    """Enabled by default, whether or not detection found the block."""
     entity = cls(_enhanced_platform(supported, **{field: 1.0}), None, COORDINATOR)
-    assert entity.entity_registry_enabled_default is (supported is True)
+    assert entity.entity_registry_enabled_default is True
 
 
 @pytest.mark.parametrize(("cls", "field", "suffix", "device_class", "unit"), RATINGS)
