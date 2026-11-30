@@ -324,7 +324,7 @@ def test_dynamic_power_control_identity():
     entity = SolarEdgeDynamicPowerControl(_enhanced_platform(), None, _coordinator())
 
     assert entity.unique_id == "inverter_1_dyn_pwr_ctrl"
-    assert entity.name == "Dynamic Power Control"
+    assert entity.name == "Enabled"
 
 
 @pytest.mark.parametrize("supported", [True, False, None])
@@ -384,3 +384,12 @@ async def test_dynamic_power_control_writes(method, value):
     coordinator.async_update_listeners.assert_called_once_with()
     coordinator.async_request_refresh.assert_not_awaited()
     assert events == ["write", "update"]
+
+
+def test_dynamic_power_control_is_on_the_child_device():
+    """The switch belongs to the Enhanced Dynamic Power Control child device."""
+    platform = _enhanced_platform()
+    platform.enhanced_power_control_device_info = {"identifiers": {("d", "edpc")}}
+    entity = SolarEdgeDynamicPowerControl(platform, None, _coordinator())
+
+    assert entity.device_info is platform.enhanced_power_control_device_info

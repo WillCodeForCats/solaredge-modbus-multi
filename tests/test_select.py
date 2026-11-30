@@ -420,3 +420,13 @@ async def test_preference_current_and_select(cls, field, value):
     )
     entity.coordinator.async_update_listeners.assert_called_once_with()
     entity.coordinator.async_request_refresh.assert_not_awaited()
+
+
+@pytest.mark.parametrize(("cls", "field"), PREFERENCES)
+def test_preference_is_on_the_child_device(cls, field):
+    """The preferences belong to the Enhanced Dynamic Power Control child."""
+    platform = _platform()
+    platform.enhanced_power_control_device_info = {"identifiers": {("d", "edpc")}}
+    entity = cls(platform, None, _coordinator())
+
+    assert entity.device_info is platform.enhanced_power_control_device_info

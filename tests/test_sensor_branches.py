@@ -326,3 +326,15 @@ def test_inverter_rating_sensor_enabled_default(
     """Enabled by default only when the inverter has enhanced power control."""
     entity = cls(_enhanced_platform(supported, **{field: 1.0}), None, COORDINATOR)
     assert entity.entity_registry_enabled_default is (supported is True)
+
+
+@pytest.mark.parametrize(("cls", "field", "suffix", "device_class", "unit"), RATINGS)
+def test_inverter_rating_sensor_is_on_the_child_device(
+    cls, field, suffix, device_class, unit
+):
+    """The rating sensors belong to the Enhanced Dynamic Power Control child."""
+    platform = _enhanced_platform(**{field: 1.0})
+    platform.enhanced_power_control_device_info = {"identifiers": {("d", "edpc")}}
+    entity = cls(platform, None, COORDINATOR)
+
+    assert entity.device_info is platform.enhanced_power_control_device_info

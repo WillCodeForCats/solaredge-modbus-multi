@@ -652,7 +652,7 @@ def test_dynamic_power_command_timeout_accepts_full_uint32_range():
     platform.enhanced_power_control_data.CommandTimeout = SunSpecNotImpl.UINT32
     entity = SolarEdgeEnhancedCommandTimeout(platform, None, _coordinator())
 
-    assert entity.name == "Dynamic Power Command Timeout"
+    assert entity.name == "Command Timeout"
     assert entity.available
     assert entity.native_max_value == SunSpecNotImpl.UINT32
     assert entity.native_value == SunSpecNotImpl.UINT32
@@ -666,3 +666,35 @@ def test_phi_change_rate_accepts_pi():
 
     assert entity.available
     assert entity.native_value == 3.14
+
+
+@pytest.mark.parametrize(
+    ("cls", "name"),
+    [
+        (SolarEdgeEnhancedActivePowerLimit, "Active Power Limit"),
+        (SolarEdgeEnhancedReactivePowerLimit, "Reactive Power Limit"),
+        (SolarEdgeEnhancedCommandTimeout, "Command Timeout"),
+    ],
+)
+def test_enhanced_numbers_use_spec_names(cls, name):
+    """On the child device these use SolarEdge's register names."""
+    assert cls(_platform(), None, _coordinator()).name == name
+
+
+@pytest.mark.parametrize("cls", ENABLED_WITH_ENHANCED + DISABLED_BY_DEFAULT)
+def test_enhanced_numbers_are_on_the_child_device(cls):
+    """Every enhanced number belongs to the child device."""
+    platform = _platform()
+    platform.enhanced_power_control_device_info = {"identifiers": {("d", "edpc")}}
+    entity = cls(platform, None, _coordinator())
+
+    assert entity.device_info is platform.enhanced_power_control_device_info
+
+
+@pytest.mark.parametrize("cls", [SolarEdgeActivePowerLimitSet, SolarEdgePowerReduce])
+def test_other_numbers_stay_on_the_inverter_device(cls):
+    """Numbers outside the block stay on the inverter device."""
+    platform = _platform(device_info={"identifiers": {("d", "inverter")}})
+    entity = cls(platform, None, _coordinator())
+
+    assert entity.device_info is platform.device_info
