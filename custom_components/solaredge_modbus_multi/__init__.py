@@ -15,7 +15,7 @@ from homeassistant.const import (
     Platform,
 )
 from homeassistant.core import Event, HomeAssistant, callback
-from homeassistant.exceptions import ConfigEntryError
+from homeassistant.exceptions import ConfigEntryError, HomeAssistantError
 from homeassistant.helpers import (
     device_registry as dr,
     entity_registry as er,
@@ -218,23 +218,29 @@ def _async_remove_legacy_der_devices(
 def _async_register_inverter_devices(
     hass: HomeAssistant, entry: SolarEdgeConfigEntry, hub: SolarEdgeModbusMultiHub
 ) -> None:
-    """Register each inverter device and keep its id.
+    """Register each inverter device and keep its device registry id.
 
     A child device refers to its parent by device id, and the parent must already
     be registered, so this runs before the platforms add any entities.
     """
     device_registry = dr.async_get(hass)
     for inverter in hub.inverters:
-        if hasattr(device_registry, "async_get_or_create_from_info"):
-            # HA 2026.11 and later
-            device = device_registry.async_get_or_create_from_info(
-                config_entry_id=entry.entry_id, device_info=inverter.device_info
-            )
-        else:
-            device = device_registry.async_get_or_create(
-                config_entry_id=entry.entry_id, **inverter.device_info
-            )
-        inverter.device_id = device.id
+        try:
+            if hasattr(device_registry, "async_get_or_create_from_info"):
+                # HA 2026.11 and later
+                device = device_registry.async_get_or_create_from_info(
+                    config_entry_id=entry.entry_id, device_info=inverter.device_info
+                )
+            else:
+                device = device_registry.async_get_or_create(
+                    config_entry_id=entry.entry_id, **inverter.device_info
+                )
+        except HomeAssistantError as e:
+            # Inverters are mandatory, so do not continue without one.
+            raise ConfigEntryError(
+                f"I{inverter.inverter_unit_id}: could not register device: {e}"
+            ) from e
+        inverter.device_registry_id = device.id
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: SolarEdgeConfigEntry) -> bool:
