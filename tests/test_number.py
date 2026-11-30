@@ -599,23 +599,20 @@ DISABLED_BY_DEFAULT = [
 
 
 @pytest.mark.parametrize("supported", [True, False, None])
-def test_dynamic_active_power_limit_enabled_default(supported):
-    """Dynamic active power limit is enabled by default with enhanced control."""
+@pytest.mark.parametrize("cls", ENABLED_WITH_ENHANCED)
+def test_enhanced_numbers_enabled_by_default(cls, supported):
+    """The active power and timeout settings are enabled, detected or not."""
     platform = _platform(has_enhanced_power_control=supported)
-    entity = SolarEdgeDynamicActivePowerLimit(platform, None, _coordinator())
-    assert entity.entity_registry_enabled_default is (supported is True)
+    entity = cls(platform, None, _coordinator())
+    assert entity.entity_registry_enabled_default is True
 
 
-@pytest.mark.parametrize("cls", ENABLED_WITH_ENHANCED[1:])
-def test_enhanced_numbers_enabled_by_default(cls):
-    """The active power and timeout settings are enabled by default."""
-    assert cls(_platform(), None, _coordinator()).entity_registry_enabled_default
-
-
+@pytest.mark.parametrize("supported", [True, False, None])
 @pytest.mark.parametrize("cls", DISABLED_BY_DEFAULT)
-def test_enhanced_numbers_disabled_by_default(cls):
-    """The reactive power, CosPhi, and Phi settings are disabled by default."""
-    entity = cls(_platform(), None, _coordinator())
+def test_enhanced_numbers_disabled_by_default(cls, supported):
+    """The reactive power, CosPhi, and Phi settings are disabled, detected or not."""
+    platform = _platform(has_enhanced_power_control=supported)
+    entity = cls(platform, None, _coordinator())
     assert entity.entity_registry_enabled_default is False
 
 
