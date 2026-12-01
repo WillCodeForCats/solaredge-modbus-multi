@@ -61,6 +61,14 @@ class InverterCommon(Component):
     C_SerialNumber = string(40052, 16)
     C_Device_address = integer(40068, signed=False)
 
+    def has_sunspec_header(self) -> bool:
+        """Return True if the block starts with a SunSpec common model header."""
+        return (
+            self.C_SunSpec_ID == 0x53756E53  # "SunS"
+            and self.C_SunSpec_DID == 0x0001
+            and self.C_SunSpec_Length == 65
+        )
+
 
 class InverterData(Component):
     """Inverter data is read every polling cycle."""
