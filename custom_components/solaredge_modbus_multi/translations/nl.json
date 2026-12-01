@@ -115,7 +115,7 @@
           "close_after_polling": "Sluit de Modbus/TCP-verbinding na elke geslaagde polling. Schakel dit in als iets anders ook met de omvormer verbindt, omdat deze maar één verbinding tegelijk accepteert.",
           "detect_meters": "Zoek naar meters die op elke omvormer zijn aangesloten wanneer de integratie start.",
           "detect_batteries": "Zoek naar batterijen die op elke omvormer zijn aangesloten wanneer de integratie start. Batterijondersteuning gebruikt registers die SolarEdge niet officieel documenteert.",
-          "detect_extras": "Controleer of elke omvormer Global Dynamic Power Control en Advanced Power Control ondersteunt, en voeg hun entiteiten toe als ze worden gevonden.",
+          "detect_extras": "Voeg Global Dynamic Power Control- en Advanced Power Control-entiteiten toe aan elke omvormer, en onder elke omvormer een Enhanced Dynamic Power Control-apparaat met zijn entiteiten. Elke omvormer wordt gecontroleerd op deze functies, en entiteiten van een functie die hij niet ondersteunt, zijn niet beschikbaar.",
           "virtual_system": "Voeg een systeemapparaat toe met vermogenssensoren die worden berekend uit de omvormers en meters, zoals zonne-opwekking en verbruik. De sensoren van de andere apparaten worden niet gewijzigd. Standaard ingeschakeld als er meer dan één omvormer is.",
           "advanced_power_control": "Toon hierna de stap Opties voor vermogensregeling om opslagregeling en regeling van de locatielimiet in of uit te schakelen.",
           "request_timeout": "Hoe lang, in seconden, op een antwoord op elk Modbus-verzoek wordt gewacht.",

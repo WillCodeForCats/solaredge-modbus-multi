@@ -115,7 +115,7 @@
           "close_after_polling": "每次轮询成功后关闭 Modbus/TCP 连接。如果还有其他程序或设备连接到逆变器，请启用此项，因为逆变器一次只接受一个连接。",
           "detect_meters": "集成启动时查找连接到每台逆变器的电表。",
           "detect_batteries": "集成启动时查找连接到每台逆变器的电池。电池支持使用 SolarEdge 未正式公开文档的寄存器。",
-          "detect_extras": "检查每台逆变器是否支持 Global Dynamic Power Control 和 Advanced Power Control，找到时添加其实体。",
+          "detect_extras": "为每台逆变器添加 Global Dynamic Power Control 和 Advanced Power Control 实体，并在每台逆变器下添加一个 Enhanced Dynamic Power Control 设备及其实体。会检查每台逆变器是否支持这些功能，不支持的功能其实体不可用。",
           "virtual_system": "添加一个系统设备，其功率传感器根据逆变器和电表计算得出，例如太阳能发电和用电量。其他设备的传感器不会改变。有多台逆变器时默认开启。",
           "advanced_power_control": "接下来显示“功率控制选项”步骤，用于开启或关闭储能控制和站点限制控制。",
           "request_timeout": "等待每个 Modbus 请求响应的时间（秒）。",

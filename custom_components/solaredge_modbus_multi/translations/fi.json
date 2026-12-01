@@ -115,7 +115,7 @@
           "close_after_polling": "Sulje Modbus/TCP-yhteys jokaisen onnistuneen kyselyn jälkeen. Ota käyttöön, jos myös jokin muu yhdistää invertteriin, koska se hyväksyy vain yhden yhteyden kerrallaan.",
           "detect_meters": "Etsi jokaiseen invertteriin liitettyjä mittareita, kun integraatio käynnistyy.",
           "detect_batteries": "Etsi jokaiseen invertteriin liitettyjä akkuja, kun integraatio käynnistyy. Akkutuki käyttää rekistereitä, joita SolarEdge ei virallisesti dokumentoi.",
-          "detect_extras": "Tarkista, tukeeko kukin invertteri Global Dynamic Power Control- ja Advanced Power Control -toimintoja, ja lisää niiden entiteetit, jos ne löytyvät.",
+          "detect_extras": "Lisää kuhunkin invertteriin Global Dynamic Power Control- ja Advanced Power Control -entiteetit sekä kunkin invertterin alle Enhanced Dynamic Power Control -laite entiteetteineen. Kunkin invertterin tuki näille toiminnoille tarkistetaan, ja toiminnon entiteetit eivät ole käytettävissä, jos invertteri ei tue sitä.",
           "virtual_system": "Lisää järjestelmälaite, jonka tehoanturit lasketaan inverttereistä ja mittareista, kuten aurinkotuotanto ja kulutus. Muiden laitteiden antureita ei muuteta. Oletuksena päällä, kun invertterejä on useampi kuin yksi.",
           "advanced_power_control": "Näytä seuraavaksi Tehonohjausasetukset-vaihe, jossa varastoinnin ohjaus ja kohteen rajojen ohjaus voidaan ottaa käyttöön tai poistaa käytöstä.",
           "request_timeout": "Kuinka kauan (sekunteina) odotetaan vastausta kuhunkin Modbus-pyyntöön.",

@@ -115,7 +115,7 @@
           "close_after_polling": "Luk Modbus/TCP-forbindelsen efter hver vellykket polling. Aktivér dette, hvis noget andet også forbinder til inverteren, da den kun accepterer én forbindelse ad gangen.",
           "detect_meters": "Søg efter målere tilsluttet hver inverter, når integrationen starter.",
           "detect_batteries": "Søg efter batterier tilsluttet hver inverter, når integrationen starter. Batteriunderstøttelse bruger registre, som SolarEdge ikke officielt dokumenterer.",
-          "detect_extras": "Kontrollér, om hver inverter understøtter Global Dynamic Power Control og Advanced Power Control, og tilføj deres entiteter, hvis de findes.",
+          "detect_extras": "Tilføj Global Dynamic Power Control- og Advanced Power Control-entiteter til hver inverter og en Enhanced Dynamic Power Control-enhed med dens entiteter under hver inverter. Hver inverter kontrolleres for disse funktioner, og entiteter for en funktion, den ikke understøtter, er utilgængelige.",
           "virtual_system": "Tilføj en systemenhed med effektsensorer beregnet ud fra dine invertere og målere, f.eks. solproduktion og forbrug. Sensorerne på dine andre enheder ændres ikke. Slået til som standard, når der er mere end én inverter.",
           "advanced_power_control": "Vis trinnet Strømstyringsindstillinger bagefter for at slå lagerstyring og grænsestyring for anlægget til eller fra.",
           "request_timeout": "Hvor længe, i sekunder, der ventes på svar på hver Modbus-forespørgsel.",

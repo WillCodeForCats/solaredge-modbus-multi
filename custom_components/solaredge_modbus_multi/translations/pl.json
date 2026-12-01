@@ -115,7 +115,7 @@
           "close_after_polling": "Zamykaj połączenie Modbus/TCP po każdym udanym odpytaniu. Włącz to, jeśli coś innego również łączy się z falownikiem, ponieważ przyjmuje on tylko jedno połączenie naraz.",
           "detect_meters": "Wyszukuj liczniki podłączone do każdego falownika podczas uruchamiania integracji.",
           "detect_batteries": "Wyszukuj baterie podłączone do każdego falownika podczas uruchamiania integracji. Obsługa baterii korzysta z rejestrów, których SolarEdge oficjalnie nie dokumentuje.",
-          "detect_extras": "Sprawdź, czy każdy falownik obsługuje Global Dynamic Power Control i Advanced Power Control, i dodaj ich encje, jeśli zostaną znalezione.",
+          "detect_extras": "Dodaj do każdego falownika encje Global Dynamic Power Control i Advanced Power Control, a pod każdym falownikiem urządzenie Enhanced Dynamic Power Control z jego encjami. Każdy falownik jest sprawdzany pod kątem tych funkcji, a encje funkcji, której nie obsługuje, są niedostępne.",
           "virtual_system": "Dodaj urządzenie System z czujnikami mocy obliczanymi na podstawie falowników i liczników, np. produkcja solarna i zużycie. Czujniki pozostałych urządzeń nie są zmieniane. Domyślnie włączone, gdy jest więcej niż jeden falownik.",
           "advanced_power_control": "Pokaż następnie krok Opcje sterowania mocą, aby włączyć lub wyłączyć sterowanie magazynem energii i limitem instalacji.",
           "request_timeout": "Jak długo (w sekundach) czekać na odpowiedź na każde żądanie Modbus.",
