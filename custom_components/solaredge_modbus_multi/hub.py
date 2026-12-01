@@ -946,13 +946,7 @@ class SolarEdgeInverter:
         if DETECT_EVSE_REGEX.match(self.inverter_common.C_Model):
             raise DeviceIsEVSE(f"Model {self.inverter_common.C_Model}")
 
-        if (
-            self.inverter_common.C_SunSpec_ID == SunSpecNotImpl.UINT32
-            or self.inverter_common.C_SunSpec_DID == SunSpecNotImpl.UINT16
-            or self.inverter_common.C_SunSpec_ID != 0x53756E53
-            or self.inverter_common.C_SunSpec_DID != 0x0001
-            or self.inverter_common.C_SunSpec_Length != 65
-        ):
+        if not self.inverter_common.has_sunspec_header():
             raise DeviceInvalid(
                 f"ID {self.inverter_unit_id} is not a SunSpec inverter."
             )
@@ -2197,13 +2191,7 @@ class SolarEdgeEVSE:
         except ModbusExceptionError as err:
             raise DeviceInvalid(f"ID {self.evse_unit_id} is not SunSpec.") from err
 
-        if (
-            self.evse_common.C_SunSpec_ID == SunSpecNotImpl.UINT32
-            or self.evse_common.C_SunSpec_DID == SunSpecNotImpl.UINT16
-            or self.evse_common.C_SunSpec_ID != 0x53756E53
-            or self.evse_common.C_SunSpec_DID != 0x0001
-            or self.evse_common.C_SunSpec_Length != 65
-        ):
+        if not self.evse_common.has_sunspec_header():
             raise DeviceInvalid(f"ID {self.evse_unit_id} is not SunSpec.")
 
         self.manufacturer = self.evse_common.C_Manufacturer
