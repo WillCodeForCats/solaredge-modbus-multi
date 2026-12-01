@@ -115,7 +115,7 @@
           "close_after_polling": "A Modbus/TCP kapcsolat bezárása minden sikeres lekérdezés után. Kapcsolja be, ha más is csatlakozik az inverterhez, mert egyszerre csak egy kapcsolatot fogad.",
           "detect_meters": "Az integráció indításakor az egyes inverterekhez csatlakoztatott mérők keresése.",
           "detect_batteries": "Az integráció indításakor az egyes inverterekhez csatlakoztatott akkumulátorok keresése. Az akkumulátortámogatás olyan regisztereket használ, amelyeket a SolarEdge hivatalosan nem dokumentál.",
-          "detect_extras": "Annak ellenőrzése, hogy az egyes inverterek támogatják-e a Global Dynamic Power Control és az Advanced Power Control funkciót, és ha igen, entitásaik hozzáadása.",
+          "detect_extras": "Global Dynamic Power Control és Advanced Power Control entitások hozzáadása minden inverterhez, valamint minden inverter alá egy Enhanced Dynamic Power Control eszköz az entitásaival. Minden inverternél ellenőrzi ezeket a funkciókat, és a nem támogatott funkció entitásai nem érhetők el.",
           "virtual_system": "Rendszer eszköz hozzáadása az inverterekből és mérőkből számított teljesítményérzékelőkkel, például napelemes termelés és fogyasztás. A többi eszköz érzékelői nem változnak. Alapértelmezés szerint bekapcsolva, ha egynél több inverter van.",
           "advanced_power_control": "Következő lépésként a Teljesítményvezérlési beállítások megjelenítése a tárolóvezérlés és a telephelykorlát-vezérlés be- vagy kikapcsolásához.",
           "request_timeout": "Mennyi ideig (másodpercben) várjon válaszra minden Modbus kérésnél.",

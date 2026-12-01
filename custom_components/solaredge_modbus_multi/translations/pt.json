@@ -115,7 +115,7 @@
           "close_after_polling": "Fecha a ligação Modbus/TCP após cada consulta bem-sucedida. Ative se outra coisa também se ligar ao inversor, pois este aceita apenas uma ligação de cada vez.",
           "detect_meters": "Procura contadores ligados a cada inversor quando a integração arranca.",
           "detect_batteries": "Procura baterias ligadas a cada inversor quando a integração arranca. O suporte de baterias utiliza registos que a SolarEdge não documenta oficialmente.",
-          "detect_extras": "Verifica se cada inversor suporta Global Dynamic Power Control e Advanced Power Control e adiciona as respetivas entidades quando encontrados.",
+          "detect_extras": "Adiciona entidades de Global Dynamic Power Control e Advanced Power Control a cada inversor e um dispositivo Enhanced Dynamic Power Control com as respetivas entidades abaixo de cada inversor. Cada inversor é verificado quanto a estas funcionalidades, e as entidades de uma funcionalidade que não suporta ficam indisponíveis.",
           "virtual_system": "Adiciona um dispositivo Sistema com sensores de potência calculados a partir dos inversores e contadores, como produção solar e consumo. Os sensores dos outros dispositivos não são alterados. Ativado por predefinição quando existe mais do que um inversor.",
           "advanced_power_control": "Mostra a seguir o passo Opções de controlo de potência, para ativar ou desativar o controlo de armazenamento e o controlo do limite do local.",
           "request_timeout": "Quanto tempo, em segundos, aguardar uma resposta a cada pedido Modbus.",

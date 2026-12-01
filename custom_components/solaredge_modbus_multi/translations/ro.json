@@ -115,7 +115,7 @@
           "close_after_polling": "Închide conexiunea Modbus/TCP după fiecare interogare reușită. Activați dacă și altceva se conectează la invertor, deoarece acesta acceptă o singură conexiune odată.",
           "detect_meters": "Caută contoarele conectate la fiecare invertor la pornirea integrării.",
           "detect_batteries": "Caută bateriile conectate la fiecare invertor la pornirea integrării. Suportul pentru baterii folosește registre pe care SolarEdge nu le documentează oficial.",
-          "detect_extras": "Verifică dacă fiecare invertor acceptă Global Dynamic Power Control și Advanced Power Control și adaugă entitățile acestora dacă sunt găsite.",
+          "detect_extras": "Adaugă entități Global Dynamic Power Control și Advanced Power Control la fiecare invertor și un dispozitiv Enhanced Dynamic Power Control cu entitățile sale sub fiecare invertor. Fiecare invertor este verificat pentru aceste funcții, iar entitățile unei funcții pe care nu o acceptă sunt indisponibile.",
           "virtual_system": "Adaugă un dispozitiv Sistem cu senzori de putere calculați din invertoare și contoare, cum ar fi producția solară și consumul. Senzorii celorlalte dispozitive nu sunt modificați. Activat implicit când există mai mult de un invertor.",
           "advanced_power_control": "Afișează apoi pasul Opțiuni de control al puterii, pentru a activa sau dezactiva controlul stocării și controlul limitei locației.",
           "request_timeout": "Cât timp, în secunde, se așteaptă un răspuns la fiecare cerere Modbus.",
