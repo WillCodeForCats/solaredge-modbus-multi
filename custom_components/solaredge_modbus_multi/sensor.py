@@ -64,7 +64,11 @@ from .const import (
     SunSpecNotImpl,
 )
 from .coordinator import SolarEdgeConfigEntry
-from .entity import SolarEdgeCauseEntity, SolarEdgeEntity
+from .entity import (
+    SolarEdgeCauseEntity,
+    SolarEdgeEnhancedPowerControlEntity,
+    SolarEdgeEntity,
+)
 from .helpers import (
     float_to_hex,
     inverter_vendor_status,
@@ -144,6 +148,12 @@ async def async_setup_entry(
                 SolarEdgeActivePowerLimit(inverter, config_entry, coordinator)
             )
             entities.append(SolarEdgeCosPhi(inverter, config_entry, coordinator))
+            entities.append(
+                SolarEdgeMaxActivePower(inverter, config_entry, coordinator)
+            )
+            entities.append(
+                SolarEdgeMaxReactivePower(inverter, config_entry, coordinator)
+            )
             entities.append(
                 SolarEdgeCommitControlSettings(inverter, config_entry, coordinator)
             )
@@ -2034,6 +2044,79 @@ class SolarEdgeCosPhi(SolarEdgeGlobalPowerControlBlock):
     def native_value(self) -> float:
         """Return the native value."""
         return round(self._platform.global_power_control_data.I_CosPhi, 1)
+
+
+class SolarEdgeEnhancedPowerControlBlock(
+    SolarEdgeEnhancedPowerControlEntity, SolarEdgeSensorBase
+):
+    """Representation of a solar edge enhanced dynamic power control block."""
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    @property
+    def available(self) -> bool:
+        """Return the available."""
+        return super().available and self._platform.has_enhanced_power_control is True
+
+
+class SolarEdgeMaxActivePower(SolarEdgeEnhancedPowerControlBlock):
+    """Enhanced Dynamic Power Control: Max Active Power (inverter rating)."""
+
+    _attr_device_class = SensorDeviceClass.POWER
+    _attr_native_unit_of_measurement = UnitOfPower.WATT
+    _attr_suggested_display_precision = 0
+    _attr_name = "Max Active Power"
+
+    def __init__(self, platform, config_entry, coordinator):
+        """Initialize the entity."""
+        super().__init__(platform, config_entry, coordinator)
+        self._attr_unique_id = f"{platform.uid_base}_max_active_power"
+
+    @property
+    def available(self) -> bool:
+        """Return the available."""
+        value = self._platform.enhanced_power_control_data.MaxActivePower
+        return (
+            super().available
+            and value is not None
+            and float_to_hex(value) != hex(SunSpecNotImpl.FLOAT32)
+            and value >= 0
+        )
+
+    @property
+    def native_value(self) -> float:
+        """Return the native value."""
+        return self._platform.enhanced_power_control_data.MaxActivePower
+
+
+class SolarEdgeMaxReactivePower(SolarEdgeEnhancedPowerControlBlock):
+    """Enhanced Dynamic Power Control: Max Reactive Power (inverter rating)."""
+
+    _attr_device_class = SensorDeviceClass.REACTIVE_POWER
+    _attr_native_unit_of_measurement = UnitOfReactivePower.VOLT_AMPERE_REACTIVE
+    _attr_suggested_display_precision = 0
+    _attr_name = "Max Reactive Power"
+
+    def __init__(self, platform, config_entry, coordinator):
+        """Initialize the entity."""
+        super().__init__(platform, config_entry, coordinator)
+        self._attr_unique_id = f"{platform.uid_base}_max_reactive_power"
+
+    @property
+    def available(self) -> bool:
+        """Return the available."""
+        value = self._platform.enhanced_power_control_data.MaxReactivePower
+        return (
+            super().available
+            and value is not None
+            and float_to_hex(value) != hex(SunSpecNotImpl.FLOAT32)
+            and value >= 0
+        )
+
+    @property
+    def native_value(self) -> float:
+        """Return the native value."""
+        return self._platform.enhanced_power_control_data.MaxReactivePower
 
 
 class MeterError(SolarEdgeSensorBase):

@@ -217,6 +217,17 @@
         }
       }
     },
+    "detect_timeout_edpc": {
+      "title": "Časový limit rozšířeného dynamického řízení výkonu (střídač {device_id})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Časový limit rozšířeného dynamického řízení výkonu",
+            "description": "ID zařízení střídače {device_id} na {host} po několika pokusech neodpovědělo při čtení dat pro rozšířené dynamické řízení výkonu. Tyto entity jsou nedostupné, dokud nebude tento problém vyřešen.\n\nPotvrďte, chcete-li zkusit detekci této funkce znovu při příštím dotazování. Pokud má střídač problémy se čtením těchto senzorů, zakažte možnost Automatická detekce dalších entit."
+          }
+        }
+      }
+    },
     "deprecated_yaml_modbus": {
       "title": "Konfigurace Modbus přes YAML již není podporována",
       "description": "Sekce `modbus` pod `solaredge_modbus_multi` v souboru `configuration.yaml` již není podporována a je ignorována. Odstraňte ji prosím ze své konfigurace YAML."

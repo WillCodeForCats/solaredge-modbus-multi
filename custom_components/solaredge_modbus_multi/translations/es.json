@@ -217,6 +217,17 @@
         }
       }
     },
+    "detect_timeout_edpc": {
+      "title": "Tiempo de espera agotado del control dinámico de energía mejorado (Inversor {device_id})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Tiempo de espera agotado del control dinámico de energía mejorado",
+            "description": "El ID de dispositivo del inversor {device_id} en {host} no respondió al leer datos de los controles dinámicos de energía mejorados después de varios intentos. Estas entidades no estarán disponibles hasta que esto se resuelva.\n\nConfirme para intentar detectar esta función nuevamente en el próximo sondeo. Desactive la opción Detección automática de entidades adicionales si el inversor tiene problemas para leer estos sensores."
+          }
+        }
+      }
+    },
     "deprecated_yaml_modbus": {
       "title": "La configuración de Modbus en YAML ya no es compatible",
       "description": "La sección `modbus` bajo `solaredge_modbus_multi` en `configuration.yaml` ya no es compatible y se está ignorando. Elimínela de su configuración YAML."

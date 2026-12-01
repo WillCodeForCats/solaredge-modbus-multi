@@ -183,6 +183,7 @@ async def test_fix_flow_for_deleted_entry_opens_confirm_dialog(hass, hass_client
     [
         ("detect_timeout_gpc_1", "global_power_control"),
         ("detect_timeout_apc_1", "advanced_power_control"),
+        ("detect_timeout_edpc_1", "enhanced_power_control"),
     ],
 )
 async def test_detect_timeout_issues_route_to_retry_flow(hass, issue_id, attr):

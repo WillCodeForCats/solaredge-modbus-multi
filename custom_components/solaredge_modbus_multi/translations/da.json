@@ -217,6 +217,17 @@
         }
       }
     },
+    "detect_timeout_edpc": {
+      "title": "Timeout for udvidet dynamisk effektstyring (Inverter {device_id})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Timeout for udvidet dynamisk effektstyring",
+            "description": "Inverterens enheds-ID {device_id} på {host} svarede ikke ved læsning af data til udvidet dynamisk effektstyring efter flere forsøg. Disse enheder er utilgængelige, indtil dette er løst.\n\nBekræft for at forsøge at registrere denne funktion igen ved næste polling. Deaktivér indstillingen Automatisk registrering af yderligere enheder, hvis inverteren har problemer med at læse disse sensorer."
+          }
+        }
+      }
+    },
     "deprecated_yaml_modbus": {
       "title": "Modbus YAML-konfiguration understøttes ikke længere",
       "description": "Afsnittet `modbus` under `solaredge_modbus_multi` i `configuration.yaml` understøttes ikke længere og ignoreres. Fjern det venligst fra din YAML-konfiguration."

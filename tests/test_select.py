@@ -12,6 +12,8 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 
 from custom_components.solaredge_modbus_multi.const import (
+    ACTIVE_REACTIVE_PREFERENCE,
+    COSPHI_Q_PREFERENCE,
     LIMIT_CONTROL,
     LIMIT_CONTROL_MODE,
     REACTIVE_POWER_CONFIG,
@@ -21,6 +23,8 @@ from custom_components.solaredge_modbus_multi.const import (
     SunSpecNotImpl,
 )
 from custom_components.solaredge_modbus_multi.select import (
+    SolarEdgeActiveReactivePreference,
+    SolarEdgeCosPhiQPreference,
     SolaredgeLimitControl,
     SolaredgeLimitControlMode,
     SolarEdgeReactivePowerMode,
@@ -35,6 +39,11 @@ from custom_components.solaredge_modbus_multi.select import (
 STORAGE = [StorageControlMode, StorageACChargePolicy, StorageDefaultMode]
 STORAGE += [StorageCommandMode]
 SITE_LIMIT = [SolaredgeLimitControlMode, SolaredgeLimitControl]
+EXTRAS = [
+    SolarEdgeReactivePowerMode,
+    SolarEdgeActiveReactivePreference,
+    SolarEdgeCosPhiQPreference,
+]
 
 
 def _coordinator(last_update_success=True):
@@ -55,11 +64,15 @@ def _platform(**kwargs):
         has_storage_control=True,
         has_site_limit_control=True,
         has_advanced_power_control=True,
+        has_enhanced_power_control=True,
         storage_control_data=SimpleNamespace(
             control_mode=4, ac_charge_policy=1, default_mode=0, command_mode=7
         ),
         site_limit_control_data=SimpleNamespace(E_Lim_Ctl_Mode=0, E_Lim_Ctl=0),
         advanced_power_control_data=SimpleNamespace(ReactivePwrConfig=0),
+        enhanced_power_control_data=SimpleNamespace(
+            ActiveReactivePreference=1, CosPhiQPreference=0
+        ),
         write=AsyncMock(),
         write_lim_ctl_mode_bits=AsyncMock(return_value=0),
     )
@@ -74,8 +87,8 @@ def _platform(**kwargs):
         (False, False, False, []),
         (True, False, False, STORAGE),
         (False, True, False, SITE_LIMIT),
-        (False, False, True, [SolarEdgeReactivePowerMode]),
-        (True, True, True, [*STORAGE, *SITE_LIMIT, SolarEdgeReactivePowerMode]),
+        (False, False, True, EXTRAS),
+        (True, True, True, [*STORAGE, *SITE_LIMIT, *EXTRAS]),
     ],
 )
 async def test_setup_entry_entities_per_inverter(storage, site_limit, extras, expected):
@@ -121,6 +134,16 @@ def test_get_key():
         (SolaredgeLimitControlMode, "_limit_control_mode", "Limit Control Mode"),
         (SolaredgeLimitControl, "_limit_control", "Limit Control"),
         (SolarEdgeReactivePowerMode, "_reactive_power_mode", "Reactive Power Mode"),
+        (
+            SolarEdgeActiveReactivePreference,
+            "_active_reactive_preference",
+            "Active/Reactive Preference",
+        ),
+        (
+            SolarEdgeCosPhiQPreference,
+            "_cosphi_q_preference",
+            "CosPhi/Q Preference",
+        ),
     ],
 )
 def test_identity(cls, suffix, name):
@@ -336,3 +359,74 @@ async def test_reactive_power_mode_current_and_select():
     )
     entity.coordinator.async_update_listeners.assert_called_once_with()
     entity.coordinator.async_request_refresh.assert_not_awaited()
+
+
+PREFERENCES = [
+    (SolarEdgeActiveReactivePreference, "ActiveReactivePreference"),
+    (SolarEdgeCosPhiQPreference, "CosPhiQPreference"),
+]
+
+
+def test_preference_options():
+    """The options match the meanings of 0 and 1 in the SolarEdge spec."""
+    assert ACTIVE_REACTIVE_PREFERENCE == {0: "Reactive Power", 1: "Active Power"}
+    assert COSPHI_Q_PREFERENCE == {0: "CosPhi", 1: "Q"}
+
+
+@pytest.mark.parametrize(("cls", "field"), PREFERENCES)
+@pytest.mark.parametrize(
+    ("value", "update_ok", "supported", "available"),
+    [
+        (0, True, True, True),
+        (1, True, True, True),
+        (1, False, True, False),
+        (1, True, False, False),
+        (1, True, None, False),
+        (None, True, True, False),
+        (2, True, True, False),
+        (SunSpecNotImpl.UINT16, True, True, False),
+    ],
+)
+def test_preference_available(cls, field, value, update_ok, supported, available):
+    """A preference needs a supported, read, known value."""
+    platform = _platform(has_enhanced_power_control=supported)
+    setattr(platform.enhanced_power_control_data, field, value)
+    entity = cls(platform, None, _coordinator(update_ok))
+    assert entity.available is available
+
+
+@pytest.mark.parametrize(("cls", "field"), PREFERENCES)
+def test_preference_disabled_by_default(cls, field):
+    """The preferences are disabled by default."""
+    entity = cls(_platform(), None, _coordinator())
+    assert entity.entity_registry_enabled_default is False
+
+
+@pytest.mark.parametrize(("cls", "field"), PREFERENCES)
+@pytest.mark.parametrize("value", [0, 1])
+async def test_preference_current_and_select(cls, field, value):
+    """A preference shows the current option and writes the chosen key."""
+    platform = _platform()
+    setattr(platform.enhanced_power_control_data, field, value)
+    entity = cls(platform, None, _coordinator())
+
+    assert entity.current_option == entity._options[value]
+    assert entity.options == list(entity._options.values())
+
+    await entity.async_select_option(entity._options[1 - value])
+
+    platform.write.assert_awaited_once_with(
+        platform.enhanced_power_control_data, field, 1 - value
+    )
+    entity.coordinator.async_update_listeners.assert_called_once_with()
+    entity.coordinator.async_request_refresh.assert_not_awaited()
+
+
+@pytest.mark.parametrize(("cls", "field"), PREFERENCES)
+def test_preference_is_on_the_child_device(cls, field):
+    """The preferences belong to the Enhanced Dynamic Power Control child."""
+    platform = _platform()
+    platform.enhanced_power_control_device_info = {"identifiers": {("d", "edpc")}}
+    entity = cls(platform, None, _coordinator())
+
+    assert entity.device_info is platform.enhanced_power_control_device_info

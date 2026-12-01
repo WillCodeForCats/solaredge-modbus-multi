@@ -217,6 +217,17 @@
         }
       }
     },
+    "detect_timeout_edpc": {
+      "title": "增強型動態功率控制逾時（逆變器 {device_id}）",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "增強型動態功率控制逾時",
+            "description": "位於 {host} 的逆變器裝置 ID {device_id} 在讀取增強型動態功率控制資料時，嘗試多次後仍未回應。在問題解決前，這些實體將無法使用。\n\n確認後，會在下次輪詢時再次嘗試偵測此功能。若逆變器在讀取這些感測器時有問題，請停用「自動偵測其他實體」選項。"
+          }
+        }
+      }
+    },
     "deprecated_yaml_modbus": {
       "title": "不再支援 Modbus YAML 設定",
       "description": "`configuration.yaml` 中 `solaredge_modbus_multi` 底下的 `modbus` 區段已不再支援，並會被忽略。請將它從您的 YAML 設定中移除。"

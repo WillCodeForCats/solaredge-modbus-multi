@@ -217,6 +217,17 @@
         }
       }
     },
+    "detect_timeout_edpc": {
+      "title": "Limit czasu rozszerzonej dynamicznej kontroli mocy (Falownik {device_id})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Limit czasu rozszerzonej dynamicznej kontroli mocy",
+            "description": "Identyfikator falownika {device_id} na {host} nie odpowiedział po kilku próbach podczas odczytu danych dla rozszerzonej dynamicznej kontroli mocy. Te elementy są niedostępne, dopóki problem nie zostanie rozwiązany.\n\nPotwierdź, aby ponowić próbę wykrycia tej funkcji przy następnym odpytywaniu. Wyłącz opcję automatycznego wykrywania dodatkowych elementów, jeśli falownik ma problemy z odczytem tych czujników."
+          }
+        }
+      }
+    },
     "deprecated_yaml_modbus": {
       "title": "Konfiguracja YAML Modbus nie jest już obsługiwana",
       "description": "Sekcja `modbus` w `solaredge_modbus_multi` w pliku `configuration.yaml` nie jest już obsługiwana i jest ignorowana. Usuń ją z konfiguracji YAML."

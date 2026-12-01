@@ -15,6 +15,7 @@ from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.device_registry import ChildDeviceInfo
 from homeassistant.helpers.entity import DeviceInfo
 from modbus_connection.exceptions import (
     IllegalDataAddressError,
@@ -33,6 +34,7 @@ from .components import (
     BatteryData,
     BatteryInfo,
     DERStorageCapacity,
+    EnhancedDynamicPowerControl,
     EvseCommon,
     GlobalDynamicPowerControl,
     InverterCommon,
@@ -859,18 +861,21 @@ class SolarEdgeInverter:
         """Initialize the solar edge inverter."""
         self.inverter_unit_id = device_id
         self.hub = hub
+        self.device_registry_id: str | None = None
         self.mmppt_units = []
         self.has_parent = False
         self.has_battery = None
         self.sunspec_models = None
         self.global_power_control = None
         self.advanced_power_control = None
+        self.enhanced_power_control = None
         self.site_limit_control = None
         self.storage_control = None
         self.der_storage = []
         self.der_storage_listeners = set()
         self._gpc_timeouts_count = 0
         self._apc_timeouts_count = 0
+        self._edpc_timeouts_count = 0
         self._use_status_vendor4 = False
         self._use_mmppt_units = False
         self.write_count = 0
@@ -895,6 +900,9 @@ class SolarEdgeInverter:
             self.hub.connection.for_unit(self.inverter_unit_id)
         )
         self.advanced_power_control_data = AdvancedPowerControl(
+            self.hub.connection.for_unit(self.inverter_unit_id)
+        )
+        self.enhanced_power_control_data = EnhancedDynamicPowerControl(
             self.hub.connection.for_unit(self.inverter_unit_id)
         )
         self.site_limit_control_data = SiteLimitControl(
@@ -1329,6 +1337,80 @@ class SolarEdgeInverter:
                         RetrySettings.FeatureProbeTimeouts,
                     )
 
+        """ Enhanced Dynamic Power Control """
+        if self.hub.option_detect_extras and self.enhanced_power_control is not False:
+            try:
+                _LOGGER.debug(
+                    "Reading component EnhancedDynamicPowerControl(for_unit(%s))",
+                    self.inverter_unit_id,
+                )
+                await self.hub.component_update(
+                    self.inverter_unit_id, self.enhanced_power_control_data
+                )
+                self.enhanced_power_control = True
+                self._edpc_timeouts_count = 0
+
+                _log_component_fields(
+                    f"I{self.inverter_unit_id}", self.enhanced_power_control_data
+                )
+
+                ir.async_delete_issue(
+                    self.hub.hass, DOMAIN, self._feature_timeout_issue_id("edpc")
+                )
+
+            except (IllegalDataAddressError, IllegalFunctionError):
+                self.enhanced_power_control = False
+                self._edpc_timeouts_count = 0
+                _LOGGER.debug(
+                    "I%s: enhanced dynamic power control NOT available",
+                    self.inverter_unit_id,
+                )
+
+            except (
+                ModbusConnectionError,
+                ModbusProtocolError,
+                ModbusTimeoutError,
+                ModbusExceptionError,
+            ):
+                self._edpc_timeouts_count += 1
+                give_up = (
+                    self._edpc_timeouts_count >= RetrySettings.FeatureProbeTimeouts
+                )
+
+                if give_up:
+                    self.enhanced_power_control = False
+                    self._edpc_timeouts_count = 0
+                    ir.async_create_issue(
+                        self.hub.hass,
+                        DOMAIN,
+                        self._feature_timeout_issue_id("edpc"),
+                        is_fixable=True,
+                        severity=ir.IssueSeverity.WARNING,
+                        translation_key="detect_timeout_edpc",
+                        translation_placeholders={
+                            "device_id": str(self.inverter_unit_id),
+                            "host": self.hub.hub_host,
+                        },
+                        data={
+                            "entry_id": self.hub.entry_id,
+                            "inverter_unit_id": self.inverter_unit_id,
+                        },
+                    )
+                    _LOGGER.debug(
+                        "I%s: The inverter did not respond while reading data for "
+                        "Enhanced Dynamic Power Controls. These entities will be "
+                        "unavailable.",
+                        self.inverter_unit_id,
+                    )
+                else:
+                    _LOGGER.debug(
+                        "I%s: enhanced dynamic power control read failed (%s of %s "
+                        "times) before disabling.",
+                        self.inverter_unit_id,
+                        self._edpc_timeouts_count,
+                        RetrySettings.FeatureProbeTimeouts,
+                    )
+
         """ Power Control Options: Site Limit Control """
         if self.hub.option_site_limit_control and self.site_limit_control is not False:
             try:
@@ -1479,6 +1561,15 @@ class SolarEdgeInverter:
         )
 
     @property
+    def enhanced_power_control_device_info(self) -> ChildDeviceInfo:
+        """Return the device info of the Enhanced Dynamic Power Control child."""
+        return ChildDeviceInfo(
+            identifiers={(DOMAIN, f"{self.uid_base}_edpc")},
+            name="Enhanced Dynamic Power Control",
+            parent_device_id=self.device_registry_id,
+        )
+
+    @property
     def is_mmppt(self) -> bool:
         """Return True if mmppt."""
         return self.hub.mmppt_common[self.inverter_unit_id] is not None
@@ -1507,6 +1598,11 @@ class SolarEdgeInverter:
     def has_advanced_power_control(self) -> bool | None:
         """Return True if advanced power control."""
         return self.advanced_power_control
+
+    @property
+    def has_enhanced_power_control(self) -> bool | None:
+        """Return True if enhanced dynamic power control."""
+        return self.enhanced_power_control
 
     @property
     def has_site_limit_control(self) -> bool | None:

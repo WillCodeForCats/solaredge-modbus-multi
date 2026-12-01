@@ -116,7 +116,8 @@ class RetryFeatureDetectionRepairFlow(RepairsFlow):
     def __init__(self, entry_id: str, inverter_unit_id: int, attr: str) -> None:
         """Create flow.
 
-        attr is global_power_control or advanced_power_control
+        attr is global_power_control, advanced_power_control, or
+        enhanced_power_control
         """
         self._entry_id = entry_id
         self._inverter_unit_id = inverter_unit_id
@@ -179,5 +180,10 @@ async def async_create_fix_flow(
         if issue_id.startswith("detect_timeout_apc_"):
             return RetryFeatureDetectionRepairFlow(
                 entry_id, cast(int, data["inverter_unit_id"]), "advanced_power_control"
+            )
+
+        if issue_id.startswith("detect_timeout_edpc_"):
+            return RetryFeatureDetectionRepairFlow(
+                entry_id, cast(int, data["inverter_unit_id"]), "enhanced_power_control"
             )
     return ConfirmRepairFlow()

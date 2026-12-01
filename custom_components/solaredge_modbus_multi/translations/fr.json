@@ -217,6 +217,17 @@
         }
       }
     },
+    "detect_timeout_edpc": {
+      "title": "Délai d'attente du contrôle dynamique de puissance amélioré (Onduleur {device_id})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Délai d'attente du contrôle dynamique de puissance amélioré",
+            "description": "L'ID d'appareil onduleur {device_id} sur {host} n'a pas répondu après plusieurs tentatives lors de la lecture des données pour les contrôles dynamiques de puissance améliorés. Ces entités sont indisponibles jusqu'à ce que ce problème soit résolu.\n\nConfirmez pour réessayer de détecter cette fonctionnalité lors du prochain sondage. Désactivez l'option de détection automatique des entités supplémentaires si l'onduleur a des difficultés à lire ces capteurs."
+          }
+        }
+      }
+    },
     "deprecated_yaml_modbus": {
       "title": "Configuration YAML Modbus non prise en charge",
       "description": "La section `modbus` sous `solaredge_modbus_multi` dans `configuration.yaml` n'est plus prise en charge et est ignorée. Veuillez la supprimer de votre configuration YAML."
