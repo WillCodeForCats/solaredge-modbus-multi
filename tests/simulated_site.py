@@ -30,6 +30,7 @@ from custom_components.solaredge_modbus_multi.components import (
     AdvancedPowerControl,
     BatteryData,
     BatteryInfo,
+    EnhancedDynamicPowerControl,
     EvseCommon,
     GlobalDynamicPowerControl,
     InverterCommon,
@@ -223,6 +224,28 @@ ADVANCED_POWER_CONTROL = {
     "MaxCurrent": 32.0,
 }
 
+ENHANCED_POWER_CONTROL = {
+    "Enable": 1,
+    "MaxActivePower": 10000.0,
+    "MaxReactivePower": 6000.0,
+    "ActiveReactivePreference": 1,
+    "CosPhiQPreference": 0,
+    "ActivePowerLimit": 8000.0,
+    "ReactivePowerLimit": 0.0,
+    "CommandTimeout": 60,
+    "FallbackActivePowerLimit": 100.0,
+    "FallbackReactivePowerLimit": 0.0,
+    "FallbackCosPhi": 1.0,
+    "ActivePowerRampUpRate": 10.0,
+    "ActivePowerRampDownRate": 20.0,
+    "ReactivePowerRampUpRate": 30.0,
+    "ReactivePowerRampDownRate": 40.0,
+    "PhiChangeRate": 1.5,
+    "DynamicActivePowerLimit": 100.0,
+    "DynamicReactivePowerRef": 0.0,
+    "DynamicCosPhiRef": 1.0,
+}
+
 SITE_LIMIT_CONTROL = {
     "E_Lim_Ctl_Mode": 0b1,
     "E_Lim_Ctl": 0,
@@ -307,6 +330,7 @@ def load_unit_1(unit: MockModbusUnit) -> None:
 
     put(unit, GlobalDynamicPowerControl, GLOBAL_POWER_CONTROL)
     put(unit, AdvancedPowerControl, ADVANCED_POWER_CONTROL)
+    put(unit, EnhancedDynamicPowerControl, ENHANCED_POWER_CONTROL)
     put(unit, SiteLimitControl, SITE_LIMIT_CONTROL)
     put(unit, StorageControl, STORAGE_CONTROL)
 
@@ -323,6 +347,7 @@ def load_unit_2(unit: MockModbusUnit) -> None:
     put_model(unit, 40121, END_MODEL, 0)
     unit.fail_read(61440, IllegalDataAddressError())
     unit.fail_read(61696, IllegalFunctionError())
+    unit.fail_read(62208, IllegalDataAddressError())
     unit.fail_read(57344, ModbusExceptionError(4, "not supported"))
     unit.fail_read(57348, ModbusExceptionError(4, "not supported"))
     # the meter and battery blocks are not implemented

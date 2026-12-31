@@ -115,7 +115,7 @@
           "close_after_polling": "Stäng Modbus/TCP-anslutningen efter varje lyckad avläsning. Aktivera detta om något annat också ansluter till växelriktaren, eftersom den bara accepterar en anslutning åt gången.",
           "detect_meters": "Leta efter mätare anslutna till varje växelriktare när integrationen startar.",
           "detect_batteries": "Leta efter batterier anslutna till varje växelriktare när integrationen startar. Batteristödet använder register som SolarEdge inte officiellt dokumenterar.",
-          "detect_extras": "Kontrollera om varje växelriktare stöder Global Dynamic Power Control och Advanced Power Control, och lägg till deras entiteter om de hittas.",
+          "detect_extras": "Lägg till Global Dynamic Power Control- och Advanced Power Control-entiteter på varje växelriktare, och en Enhanced Dynamic Power Control-enhet med dess entiteter under varje växelriktare. Varje växelriktare kontrolleras för dessa funktioner, och entiteter för en funktion den inte stöder är otillgängliga.",
           "virtual_system": "Lägg till en systemenhet med effektsensorer som beräknas från växelriktarna och mätarna, till exempel solproduktion och förbrukning. Sensorerna för de andra enheterna ändras inte. Aktiverad som standard när det finns mer än en växelriktare.",
           "advanced_power_control": "Visa steget Alternativ för effektstyrning härnäst, för att slå på eller av lagringsstyrning och styrning av anläggningsgräns.",
           "request_timeout": "Hur länge, i sekunder, att vänta på svar på varje Modbus-förfrågan.",
@@ -211,6 +211,17 @@
           "confirm": {
             "title": "Tidsgräns för avancerad effektstyrning",
             "description": "Växelriktarens enhets-ID {device_id} på {host} svarade inte vid läsning av data för avancerad effektstyrning efter flera försök. Dessa entiteter är otillgängliga tills detta är löst.\n\nBekräfta för att försöka identifiera denna funktion igen vid nästa avfrågning. Inaktivera alternativet Automatisk identifiering av ytterligare entiteter om växelriktaren har problem med att läsa dessa sensorer."
+          }
+        }
+      }
+    },
+    "detect_timeout_edpc": {
+      "title": "Tidsgräns för utökad dynamisk effektstyrning (växelriktare {device_id})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Tidsgräns för utökad dynamisk effektstyrning",
+            "description": "Växelriktarens enhets-ID {device_id} på {host} svarade inte vid läsning av data för utökad dynamisk effektstyrning efter flera försök. Dessa entiteter är otillgängliga tills detta är löst.\n\nBekräfta för att försöka identifiera denna funktion igen vid nästa avfrågning. Inaktivera alternativet Automatisk identifiering av ytterligare entiteter om växelriktaren har problem med att läsa dessa sensorer."
           }
         }
       }
