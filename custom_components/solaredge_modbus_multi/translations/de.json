@@ -114,7 +114,7 @@
           "scan_interval": "Wie oft (in Sekunden) Daten von den Wechselrichtern gelesen werden.",
           "detect_meters": "Beim Start der Integration nach Zählern suchen, die an jeden Wechselrichter angeschlossen sind.",
           "detect_batteries": "Beim Start der Integration nach Batterien suchen, die an jeden Wechselrichter angeschlossen sind. Die Batterieunterstützung nutzt Register, die SolarEdge nicht offiziell dokumentiert.",
-          "detect_extras": "Prüfen, ob jeder Wechselrichter Global Dynamic Power Control und Advanced Power Control unterstützt, und deren Entitäten hinzufügen, wenn sie gefunden werden.",
+          "detect_extras": "Jedem Wechselrichter Entitäten für Global Dynamic Power Control und Advanced Power Control hinzufügen sowie unter jedem Wechselrichter ein Enhanced Dynamic Power Control-Gerät mit seinen Entitäten. Jeder Wechselrichter wird auf diese Funktionen geprüft; Entitäten einer Funktion, die er nicht unterstützt, sind nicht verfügbar.",
           "virtual_system": "Ein Systemgerät mit Leistungssensoren hinzufügen, die aus den Wechselrichtern und Zählern berechnet werden, z. B. Solarerzeugung und Verbrauch. Die Sensoren der anderen Geräte werden nicht verändert. Standardmäßig eingeschaltet, wenn mehr als ein Wechselrichter vorhanden ist.",
           "advanced_power_control": "Als Nächstes den Schritt Leistungssteuerungsoptionen anzeigen, um die Speichersteuerung und die Standortlimitsteuerung ein- oder auszuschalten.",
           "request_timeout": "Wie lange (in Sekunden) auf eine Antwort auf jede Modbus-Anfrage gewartet wird.",
@@ -217,6 +217,17 @@
           "confirm": {
             "title": "Fortgeschrittene Leistungssteuerung Zeitlimit",
             "description": "Wechselrichter-Geräte-ID {device_id} bei {host} reagierte nach mehreren Versuchen nicht beim Lesen von Daten für fortgeschrittene Stromversorgungssteuerungen. Diese Entitäten sind nicht verfügbar, bis dies behoben ist.\n\nBestätigen, um die Erkennung dieser Funktion beim nächsten Abruf erneut zu versuchen. Deaktivieren Sie die Option zur automatischen Erkennung zusätzlicher Entitäten, wenn der Wechselrichter Probleme beim Lesen dieser Sensoren hat."
+          }
+        }
+      }
+    },
+    "detect_timeout_edpc": {
+      "title": "Erweiterte dynamische Leistungssteuerung Zeitlimit (Wechselrichter {device_id})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Erweiterte dynamische Leistungssteuerung Zeitlimit",
+            "description": "Wechselrichter-Geräte-ID {device_id} bei {host} reagierte nach mehreren Versuchen nicht beim Lesen von Daten für die erweiterte dynamische Leistungssteuerung. Diese Entitäten sind nicht verfügbar, bis dies behoben ist.\n\nBestätigen, um die Erkennung dieser Funktion beim nächsten Abruf erneut zu versuchen. Deaktivieren Sie die Option zur automatischen Erkennung zusätzlicher Entitäten, wenn der Wechselrichter Probleme beim Lesen dieser Sensoren hat."
           }
         }
       }

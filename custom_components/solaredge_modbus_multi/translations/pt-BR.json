@@ -114,7 +114,7 @@
           "scan_interval": "Com que frequência, em segundos, ler os dados dos inversores.",
           "detect_meters": "Procura medidores conectados a cada inversor quando a integração inicia.",
           "detect_batteries": "Procura baterias conectadas a cada inversor quando a integração inicia. O suporte a baterias usa registradores que a SolarEdge não documenta oficialmente.",
-          "detect_extras": "Verifica se cada inversor suporta Global Dynamic Power Control e Advanced Power Control e adiciona suas entidades quando encontrados.",
+          "detect_extras": "Adiciona entidades de Global Dynamic Power Control e Advanced Power Control a cada inversor e um dispositivo Enhanced Dynamic Power Control com suas entidades abaixo de cada inversor. Cada inversor é verificado quanto a esses recursos, e as entidades de um recurso que ele não suporta ficam indisponíveis.",
           "virtual_system": "Adiciona um dispositivo Sistema com sensores de potência calculados a partir dos inversores e medidores, como geração solar e consumo. Os sensores dos outros dispositivos não são alterados. Ativado por padrão quando há mais de um inversor.",
           "advanced_power_control": "Mostra em seguida a etapa Opções de controle de potência, para ativar ou desativar o controle de armazenamento e o controle de limite do local.",
           "request_timeout": "Quanto tempo, em segundos, aguardar uma resposta para cada solicitação Modbus.",
@@ -217,6 +217,17 @@
           "confirm": {
             "title": "Tempo Limite do Controle de Energia Avançado",
             "description": "O ID de Dispositivo do Inversor {device_id} em {host} não respondeu ao ler dados dos Controles de Energia Avançados após várias tentativas. Essas entidades ficarão indisponíveis até que isso seja resolvido.\n\nConfirme para tentar detectar esse recurso novamente na próxima sondagem. Desative a opção Detecção Automática de Entidades Adicionais se o inversor tiver problemas para ler esses sensores."
+          }
+        }
+      }
+    },
+    "detect_timeout_edpc": {
+      "title": "Tempo Limite do Controle Dinâmico de Energia Aprimorado (Inversor {device_id})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Tempo Limite do Controle Dinâmico de Energia Aprimorado",
+            "description": "O ID de Dispositivo do Inversor {device_id} em {host} não respondeu ao ler dados dos Controles Dinâmicos de Energia Aprimorados após várias tentativas. Essas entidades ficarão indisponíveis até que isso seja resolvido.\n\nConfirme para tentar detectar esse recurso novamente na próxima sondagem. Desative a opção Detecção Automática de Entidades Adicionais se o inversor tiver problemas para ler esses sensores."
           }
         }
       }

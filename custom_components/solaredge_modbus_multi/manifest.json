@@ -16,6 +16,6 @@
   ],
   "quality_scale": "bronze",
   "requirements": [],
-  "version": "4.1.0-pre.2",
+  "version": "4.1.0",
   "zeroconf": ["_solaredge-modbus._tcp.local."]
 }

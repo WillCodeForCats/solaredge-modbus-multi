@@ -114,7 +114,7 @@
           "scan_interval": "Cât de des, în secunde, se citesc datele de la invertoare.",
           "detect_meters": "Caută contoarele conectate la fiecare invertor la pornirea integrării.",
           "detect_batteries": "Caută bateriile conectate la fiecare invertor la pornirea integrării. Suportul pentru baterii folosește registre pe care SolarEdge nu le documentează oficial.",
-          "detect_extras": "Verifică dacă fiecare invertor acceptă Global Dynamic Power Control și Advanced Power Control și adaugă entitățile acestora dacă sunt găsite.",
+          "detect_extras": "Adaugă entități Global Dynamic Power Control și Advanced Power Control la fiecare invertor și un dispozitiv Enhanced Dynamic Power Control cu entitățile sale sub fiecare invertor. Fiecare invertor este verificat pentru aceste funcții, iar entitățile unei funcții pe care nu o acceptă sunt indisponibile.",
           "virtual_system": "Adaugă un dispozitiv Sistem cu senzori de putere calculați din invertoare și contoare, cum ar fi producția solară și consumul. Senzorii celorlalte dispozitive nu sunt modificați. Activat implicit când există mai mult de un invertor.",
           "advanced_power_control": "Afișează apoi pasul Opțiuni de control al puterii, pentru a activa sau dezactiva controlul stocării și controlul limitei locației.",
           "request_timeout": "Cât timp, în secunde, se așteaptă un răspuns la fiecare cerere Modbus.",
@@ -217,6 +217,17 @@
           "confirm": {
             "title": "Timeout Control Avansat al Puterii",
             "description": "ID-ul de Dispozitiv al Invertorului {device_id} de la {host} nu a răspuns la citirea datelor pentru Controalele Avansate ale Puterii, după mai multe încercări. Aceste entități sunt indisponibile până la rezolvarea problemei.\n\nConfirmați pentru a încerca detectarea acestei funcții din nou la următoarea interogare. Dezactivați opțiunea Detectare Automată a Entităților Suplimentare dacă invertorul are probleme la citirea acestor senzori."
+          }
+        }
+      }
+    },
+    "detect_timeout_edpc": {
+      "title": "Timeout Control Dinamic Îmbunătățit al Puterii (Invertor {device_id})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Timeout Control Dinamic Îmbunătățit al Puterii",
+            "description": "ID-ul de Dispozitiv al Invertorului {device_id} de la {host} nu a răspuns la citirea datelor pentru Controalele Dinamice Îmbunătățite ale Puterii, după mai multe încercări. Aceste entități sunt indisponibile până la rezolvarea problemei.\n\nConfirmați pentru a încerca detectarea acestei funcții din nou la următoarea interogare. Dezactivați opțiunea Detectare Automată a Entităților Suplimentare dacă invertorul are probleme la citirea acestor senzori."
           }
         }
       }

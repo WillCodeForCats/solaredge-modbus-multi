@@ -291,6 +291,11 @@ async def async_remove_config_entry_device(
             if dev_id[0] == DOMAIN
         }
         known_devices.extend(inverter_device_ids)
+        known_devices.extend(
+            dev_id[1]
+            for dev_id in inverter.enhanced_power_control_device_info["identifiers"]
+            if dev_id[0] == DOMAIN
+        )
 
     for meter in solaredge_hub.meters:
         meter_device_ids = {

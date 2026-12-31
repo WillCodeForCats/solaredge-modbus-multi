@@ -114,7 +114,7 @@
           "scan_interval": "Jak často (v sekundách) číst data ze střídačů.",
           "detect_meters": "Při spuštění integrace hledat měřiče připojené ke každému střídači.",
           "detect_batteries": "Při spuštění integrace hledat baterie připojené ke každému střídači. Podpora baterií používá registry, které SolarEdge oficiálně nedokumentuje.",
-          "detect_extras": "Zkontrolovat, zda každý střídač podporuje Global Dynamic Power Control a Advanced Power Control, a při nalezení přidat jejich entity.",
+          "detect_extras": "Přidat ke každému střídači entity Global Dynamic Power Control a Advanced Power Control a pod každý střídač zařízení Enhanced Dynamic Power Control s jeho entitami. U každého střídače se tyto funkce kontrolují a entity funkce, kterou nepodporuje, jsou nedostupné.",
           "virtual_system": "Přidat zařízení Systém se senzory výkonu vypočtenými ze střídačů a měřičů, například výroba ze solárních panelů a spotřeba. Senzory ostatních zařízení se nemění. Ve výchozím nastavení zapnuto, pokud je více než jeden střídač.",
           "advanced_power_control": "Jako další krok zobrazit Možnosti řízení výkonu pro zapnutí nebo vypnutí řízení úložiště a limitu lokality.",
           "request_timeout": "Jak dlouho (v sekundách) čekat na odpověď na každý požadavek Modbus.",
@@ -217,6 +217,17 @@
           "confirm": {
             "title": "Časový limit pokročilého řízení výkonu",
             "description": "ID zařízení střídače {device_id} na {host} po několika pokusech neodpovědělo při čtení dat pro pokročilé řízení výkonu. Tyto entity jsou nedostupné, dokud nebude tento problém vyřešen.\n\nPotvrďte, chcete-li zkusit detekci této funkce znovu při příštím dotazování. Pokud má střídač problémy se čtením těchto senzorů, zakažte možnost Automatická detekce dalších entit."
+          }
+        }
+      }
+    },
+    "detect_timeout_edpc": {
+      "title": "Časový limit rozšířeného dynamického řízení výkonu (střídač {device_id})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Časový limit rozšířeného dynamického řízení výkonu",
+            "description": "ID zařízení střídače {device_id} na {host} po několika pokusech neodpovědělo při čtení dat pro rozšířené dynamické řízení výkonu. Tyto entity jsou nedostupné, dokud nebude tento problém vyřešen.\n\nPotvrďte, chcete-li zkusit detekci této funkce znovu při příštím dotazování. Pokud má střídač problémy se čtením těchto senzorů, zakažte možnost Automatická detekce dalších entit."
           }
         }
       }
