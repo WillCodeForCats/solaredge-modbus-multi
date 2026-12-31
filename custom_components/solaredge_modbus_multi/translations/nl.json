@@ -115,7 +115,7 @@
           "close_after_polling": "Sluit de Modbus/TCP-verbinding na elke geslaagde polling. Schakel dit in als iets anders ook met de omvormer verbindt, omdat deze maar één verbinding tegelijk accepteert.",
           "detect_meters": "Zoek naar meters die op elke omvormer zijn aangesloten wanneer de integratie start.",
           "detect_batteries": "Zoek naar batterijen die op elke omvormer zijn aangesloten wanneer de integratie start. Batterijondersteuning gebruikt registers die SolarEdge niet officieel documenteert.",
-          "detect_extras": "Controleer of elke omvormer Global Dynamic Power Control en Advanced Power Control ondersteunt, en voeg hun entiteiten toe als ze worden gevonden.",
+          "detect_extras": "Voeg Global Dynamic Power Control- en Advanced Power Control-entiteiten toe aan elke omvormer, en onder elke omvormer een Enhanced Dynamic Power Control-apparaat met zijn entiteiten. Elke omvormer wordt gecontroleerd op deze functies, en entiteiten van een functie die hij niet ondersteunt, zijn niet beschikbaar.",
           "virtual_system": "Voeg een systeemapparaat toe met vermogenssensoren die worden berekend uit de omvormers en meters, zoals zonne-opwekking en verbruik. De sensoren van de andere apparaten worden niet gewijzigd. Standaard ingeschakeld als er meer dan één omvormer is.",
           "advanced_power_control": "Toon hierna de stap Opties voor vermogensregeling om opslagregeling en regeling van de locatielimiet in of uit te schakelen.",
           "request_timeout": "Hoe lang, in seconden, op een antwoord op elk Modbus-verzoek wordt gewacht.",
@@ -213,6 +213,17 @@
           "confirm": {
             "title": "Geavanceerde time-out voor stroomregeling",
             "description": "Omvormer-apparaat-ID {device_id} op {host} reageerde niet na meerdere pogingen tijdens het lezen van gegevens voor geavanceerde stroomregeling. Deze entiteiten zijn niet beschikbaar totdat dit is opgelost.\n\nBevestig om deze functie bij de volgende polling opnieuw te detecteren. Schakel de optie voor automatische detectie van aanvullende entiteiten uit als de omvormer moeite heeft met het lezen van deze sensoren."
+          }
+        }
+      }
+    },
+    "detect_timeout_edpc": {
+      "title": "Time-out voor uitgebreide dynamische vermogensregeling (Omvormer {device_id})",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Time-out voor uitgebreide dynamische vermogensregeling",
+            "description": "Omvormer-apparaat-ID {device_id} op {host} reageerde niet na meerdere pogingen tijdens het lezen van gegevens voor uitgebreide dynamische vermogensregeling. Deze entiteiten zijn niet beschikbaar totdat dit is opgelost.\n\nBevestig om deze functie bij de volgende polling opnieuw te detecteren. Schakel de optie voor automatische detectie van aanvullende entiteiten uit als de omvormer moeite heeft met het lezen van deze sensoren."
           }
         }
       }

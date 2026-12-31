@@ -8,6 +8,7 @@ from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN
 from homeassistant.const import ATTR_DEVICE_ID
 from homeassistant.core import Context, callback
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.device_registry import ChildDeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import ATTR_ERROR_ENTITY_ID, DOMAIN
@@ -40,6 +41,15 @@ class SolarEdgeEntity(CoordinatorEntity[SolarEdgeCoordinator]):
     def config_entry_name(self):
         """Return the config entry name."""
         return self._config_entry.data["name"]
+
+
+class SolarEdgeEnhancedPowerControlEntity(SolarEdgeEntity):
+    """Entity of the inverter's Enhanced Dynamic Power Control child device."""
+
+    @property
+    def device_info(self) -> ChildDeviceInfo:
+        """Return the child device info."""
+        return self._platform.enhanced_power_control_device_info
 
 
 class SolarEdgeCauseEntity(SolarEdgeEntity):

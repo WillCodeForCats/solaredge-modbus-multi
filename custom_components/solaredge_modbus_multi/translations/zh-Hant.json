@@ -115,7 +115,7 @@
           "close_after_polling": "每次輪詢成功後關閉 Modbus/TCP 連線。若還有其他裝置或程式也連線到逆變器，請啟用此選項，因為逆變器一次只接受一個連線。",
           "detect_meters": "整合啟動時，尋找連接到各逆變器的電表。",
           "detect_batteries": "整合啟動時，尋找連接到各逆變器的電池。電池支援使用的是 SolarEdge 未正式公開文件的暫存器。",
-          "detect_extras": "檢查各逆變器是否支援全域動態功率控制（Global Dynamic Power Control）與進階功率控制（Advanced Power Control），找到時會加入其實體。",
+          "detect_extras": "為各逆變器加入全域動態功率控制（Global Dynamic Power Control）與進階功率控制（Advanced Power Control）的實體，並在各逆變器下加入一個增強型動態功率控制（Enhanced Dynamic Power Control）裝置及其實體。會檢查各逆變器是否支援這些功能，不支援的功能其實體將無法使用。",
           "virtual_system": "新增一個系統裝置，其功率感測器依據您的逆變器與電表計算而得，例如太陽能發電量與用電量。其他裝置的感測器不會變更。有多台逆變器時預設為開啟。",
           "advanced_power_control": "接著顯示「功率控制選項」步驟，用來開啟或關閉儲能控制與案場限制控制。",
           "request_timeout": "等待每個 Modbus 請求回覆的時間（秒）。",
@@ -213,6 +213,17 @@
           "confirm": {
             "title": "進階功率控制逾時",
             "description": "位於 {host} 的逆變器裝置 ID {device_id} 在讀取進階功率控制資料時，嘗試多次後仍未回應。在問題解決前，這些實體將無法使用。\n\n確認後，會在下次輪詢時再次嘗試偵測此功能。若逆變器在讀取這些感測器時有問題，請停用「自動偵測其他實體」選項。"
+          }
+        }
+      }
+    },
+    "detect_timeout_edpc": {
+      "title": "增強型動態功率控制逾時（逆變器 {device_id}）",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "增強型動態功率控制逾時",
+            "description": "位於 {host} 的逆變器裝置 ID {device_id} 在讀取增強型動態功率控制資料時，嘗試多次後仍未回應。在問題解決前，這些實體將無法使用。\n\n確認後，會在下次輪詢時再次嘗試偵測此功能。若逆變器在讀取這些感測器時有問題，請停用「自動偵測其他實體」選項。"
           }
         }
       }
