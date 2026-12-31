@@ -191,6 +191,10 @@
       "title": "Ugyldig omformer-enhets-ID",
       "description": "Omformer-enhets-ID {device_id} på {host} svarer ikke eller er ikke en gyldig SolarEdge-omformer. Den er hoppet over. Hvis enheten er byttet ut eller ID-en er endret, oppdater listen over omformer-enhets-ID-er i hub-konfigurasjonen. Kontroller ellers enheten og Modbus/TCP-tilkoblingen."
     },
+    "device_missing": {
+      "title": "Enhet ikke funnet",
+      "description": "{device} på {host} ble satt opp tidligere, men ble ikke funnet da huben startet. Den er hoppet over, og entitetene er utilgjengelige. Hvis enheten er fjernet, slett den fra Home Assistant. Ellers kontroller enheten og Modbus/TCP-tilkoblingen, og last deretter inn huben på nytt."
+    },
     "setup_timed_out": {
       "title": "Tidsavbrudd under oppsett",
       "description": "Oppsettet av huben på {host} ble ikke fullført innen {timeout} sekunder. Det ventet på enhets-ID {device_id}. Kontroller enheten og Modbus/TCP-tilkoblingen. Hvis enheten er fjernet eller ID-en er endret, oppdater listen over omformer-enhets-ID-er i hub-konfigurasjonen. Home Assistant-loggen viser hvilket trinn oppsettet ventet på."

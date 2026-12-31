@@ -191,6 +191,10 @@
       "title": "ID de Dispositivo do Inversor Inválido",
       "description": "O ID de Dispositivo do Inversor {device_id} em {host} não está respondendo ou não é um inversor SolarEdge válido. Ele foi ignorado. Se o dispositivo foi substituído ou seu ID foi alterado, atualize a Lista de IDs de Dispositivo dos Inversores na configuração do hub. Caso contrário, verifique o dispositivo e a conexão Modbus/TCP."
     },
+    "device_missing": {
+      "title": "Dispositivo não encontrado",
+      "description": "{device} em {host} foi configurado anteriormente, mas não foi encontrado quando o hub iniciou. Ele foi ignorado e suas entidades estão indisponíveis. Se o dispositivo foi removido, exclua-o do Home Assistant. Caso contrário, verifique o dispositivo e a conexão Modbus/TCP e recarregue o hub."
+    },
     "setup_timed_out": {
       "title": "Tempo de configuração esgotado",
       "description": "A configuração do hub em {host} não terminou em {timeout} segundos. Ela estava aguardando o ID de Dispositivo {device_id}. Verifique o dispositivo e a conexão Modbus/TCP. Se o dispositivo foi removido ou seu ID foi alterado, atualize a Lista de IDs de Dispositivo dos Inversores na configuração do hub. O log do Home Assistant mostra em qual etapa a configuração estava aguardando."
