@@ -15,7 +15,9 @@ from custom_components.solaredge_modbus_multi.hub import SolarEdgeMeter
 def _make_meter(option):
     stub_hub = SimpleNamespace(
         connection=MockModbusConnection(),
-        inverter_common={1: SimpleNamespace()},
+        inverter_common={
+            1: SimpleNamespace(C_Model="SE10K", C_SerialNumber="12345678")
+        },
         mmppt_common={1: None},
     )
     meter = SolarEdgeMeter(1, 1, stub_hub)
