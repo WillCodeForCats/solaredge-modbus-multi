@@ -17,6 +17,7 @@ from .const import (
     SUNSPEC_SF_RANGE,
     VENDOR4_STATUS,
     VENDOR_STATUS,
+    SunSpecAccum,
     SunSpecNotImpl,
 )
 
@@ -44,6 +45,22 @@ def scale_sunspec_int16(value, sf) -> float | None:
         or value in (SunSpecNotImpl.INT16, -SunSpecNotImpl.INT16)
         or sf is None
         or sf == SunSpecNotImpl.INT16
+        or sf not in SUNSPEC_SF_RANGE
+    ):
+        return None
+    return value * (10**sf)
+
+
+def scale_sunspec_acc32(value, sf) -> float | None:
+    """Return an acc32 SunSpec value with its scale factor applied.
+
+    Returns None if the value or scale factor is missing or out of range. 0 is
+    the not accumulated value, but is returned as 0 for the caller to decide.
+    """
+    if (
+        value is None
+        or value == SunSpecAccum.LIMIT32
+        or sf is None
         or sf not in SUNSPEC_SF_RANGE
     ):
         return None
