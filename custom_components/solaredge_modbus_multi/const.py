@@ -424,6 +424,16 @@ REACTIVE_POWER_CONFIG = {
     4: "RRCR",
 }
 
+ACTIVE_REACTIVE_PREFERENCE = {
+    0: "Reactive Power",
+    1: "Active Power",
+}
+
+COSPHI_Q_PREFERENCE = {
+    0: "CosPhi",
+    1: "Q",
+}
+
 STORAGE_CONTROL_MODE = {
     0: "Disabled",
     1: "Maximize Self Consumption",
