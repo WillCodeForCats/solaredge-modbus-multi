@@ -156,7 +156,8 @@
       "invalid_scan_interval": "Geldig interval is 1 tot 86400 seconden.",
       "invalid_request_timeout": "Geldig interval is 1 tot 60 seconden.",
       "invalid_sleep_interval": "Geldig interval is 0 tot 60 seconden.",
-      "invalid_percent": "Het geldige bereik is 0 tot 100 procent."
+      "invalid_percent": "Het geldige bereik is 0 tot 100 procent.",
+      "invalid_reset_cycles": "Het aantal updatecycli moet 0 of hoger zijn."
     }
   },
   "issues": {

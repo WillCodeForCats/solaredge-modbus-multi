@@ -156,7 +156,8 @@
       "invalid_scan_interval": "Próbkowanie musi być w zakresie od 1 do 86400 sekund.",
       "invalid_request_timeout": "Limit czasu musi być w zakresie od 1 do 60 sekund.",
       "invalid_sleep_interval": "Próbkowanie musi być w zakresie od 0 do 60 sekund.",
-      "invalid_percent": "Prawidłowy zakres wynosi od 0 do 100 procent."
+      "invalid_percent": "Prawidłowy zakres wynosi od 0 do 100 procent.",
+      "invalid_reset_cycles": "Liczba cykli aktualizacji musi wynosić 0 lub więcej."
     }
   },
   "issues": {

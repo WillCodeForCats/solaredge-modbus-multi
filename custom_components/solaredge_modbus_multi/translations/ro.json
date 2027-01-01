@@ -156,7 +156,8 @@
       "invalid_scan_interval": "Intervalul valid este 1 până la 86400 de secunde.",
       "invalid_request_timeout": "Intervalul valid este 1 până la 60 de secunde.",
       "invalid_sleep_interval": "Intervalul valid este 0 până la 60 de secunde.",
-      "invalid_percent": "Intervalul valid este 0 până la 100 la sută."
+      "invalid_percent": "Intervalul valid este 0 până la 100 la sută.",
+      "invalid_reset_cycles": "Numărul de cicluri de actualizare trebuie să fie 0 sau mai mare."
     }
   },
   "issues": {

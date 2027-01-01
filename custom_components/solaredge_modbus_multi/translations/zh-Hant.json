@@ -156,7 +156,8 @@
       "invalid_scan_interval": "有效間隔為 1 到 86400 秒。",
       "invalid_request_timeout": "有效間隔為 1 到 60 秒。",
       "invalid_sleep_interval": "有效間隔為 0 到 60 秒。",
-      "invalid_percent": "有效範圍為 0 到 100 百分比。"
+      "invalid_percent": "有效範圍為 0 到 100 百分比。",
+      "invalid_reset_cycles": "更新週期數必須大於或等於 0。"
     }
   },
   "issues": {

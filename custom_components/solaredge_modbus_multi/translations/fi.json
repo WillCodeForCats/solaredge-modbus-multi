@@ -156,7 +156,8 @@
       "invalid_scan_interval": "Kelvollinen aikaväli on 1–86400 sekuntia.",
       "invalid_request_timeout": "Kelvollinen aikaväli on 1–60 sekuntia.",
       "invalid_sleep_interval": "Kelvollinen aikaväli on 0–60 sekuntia.",
-      "invalid_percent": "Kelvollinen alue on 0–100 prosenttia."
+      "invalid_percent": "Kelvollinen alue on 0–100 prosenttia.",
+      "invalid_reset_cycles": "Päivityssyklien määrän on oltava 0 tai enemmän."
     }
   },
   "issues": {

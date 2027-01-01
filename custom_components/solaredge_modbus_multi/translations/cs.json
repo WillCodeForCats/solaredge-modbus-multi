@@ -156,7 +156,8 @@
       "invalid_scan_interval": "Platný interval je 1 až 86400 sekund.",
       "invalid_request_timeout": "Platný interval je 1 až 60 sekund.",
       "invalid_sleep_interval": "Platný interval je 0 až 60 sekund.",
-      "invalid_percent": "Platný rozsah je 0 až 100 procent."
+      "invalid_percent": "Platný rozsah je 0 až 100 procent.",
+      "invalid_reset_cycles": "Počet cyklů aktualizace musí být 0 nebo více."
     }
   },
   "issues": {

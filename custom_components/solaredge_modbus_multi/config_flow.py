@@ -748,7 +748,9 @@ class SolaredgeModbusMultiOptionsFlowHandler(OptionsFlowWithReload):
         errors = {}
 
         if user_input is not None:
-            if (
+            if user_input[ConfName.BATTERY_ENERGY_RESET_CYCLES] < 0:
+                errors[ConfName.BATTERY_ENERGY_RESET_CYCLES] = "invalid_reset_cycles"
+            elif (
                 user_input[ConfName.BATTERY_RATING_ADJUST] < 0
                 or user_input[ConfName.BATTERY_RATING_ADJUST] > 100
             ):
@@ -789,12 +791,7 @@ class SolaredgeModbusMultiOptionsFlowHandler(OptionsFlowWithReload):
                     vol.Optional(
                         f"{ConfName.BATTERY_ENERGY_RESET_CYCLES}",
                         default=user_input[ConfName.BATTERY_ENERGY_RESET_CYCLES],
-                    ): vol.All(
-                        NumberSelector(
-                            NumberSelectorConfig(min=0, mode=NumberSelectorMode.BOX)
-                        ),
-                        vol.Coerce(int),
-                    ),
+                    ): INTEGER_SELECTOR,
                     vol.Optional(
                         f"{ConfName.BATTERY_RATING_ADJUST}",
                         default=user_input[ConfName.BATTERY_RATING_ADJUST],

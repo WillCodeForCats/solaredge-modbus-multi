@@ -156,7 +156,8 @@
       "invalid_scan_interval": "Valid interval is 1 to 86400 seconds.",
       "invalid_request_timeout": "Valid interval is 1 to 60 seconds.",
       "invalid_sleep_interval": "Valid interval is 0 to 60 seconds.",
-      "invalid_percent": "Valid range is 0 to 100 percent."
+      "invalid_percent": "Valid range is 0 to 100 percent.",
+      "invalid_reset_cycles": "Update cycles must be 0 or more."
     }
   },
   "issues": {

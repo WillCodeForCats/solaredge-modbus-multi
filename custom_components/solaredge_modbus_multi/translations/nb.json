@@ -156,7 +156,8 @@
       "invalid_scan_interval": "Gyldig intervall er 1 til 86400 sekunder.",
       "invalid_request_timeout": "Gyldig intervall er 1 til 60 sekunder.",
       "invalid_sleep_interval": "Gyldig intervall er 0 til 60 sekunder.",
-      "invalid_percent": "Gyldig område er 0 til 100 prosent."
+      "invalid_percent": "Gyldig område er 0 til 100 prosent.",
+      "invalid_reset_cycles": "Antall oppdateringssykluser må være 0 eller mer."
     }
   },
   "issues": {

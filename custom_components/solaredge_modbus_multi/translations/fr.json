@@ -156,7 +156,8 @@
       "invalid_scan_interval": "L'intervalle valide est de 1 à 86 400 secondes.",
       "invalid_request_timeout": "L'intervalle valide est de 1 à 60 secondes.",
       "invalid_sleep_interval": "L'intervalle valide est de 0 à 60 secondes.",
-      "invalid_percent": "La plage valide est de 0 à 100 %."
+      "invalid_percent": "La plage valide est de 0 à 100 %.",
+      "invalid_reset_cycles": "Le nombre de cycles de mise à jour doit être supérieur ou égal à 0."
     }
   },
   "issues": {

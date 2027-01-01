@@ -156,7 +156,8 @@
       "invalid_scan_interval": "Az érvényes intervallum 1 és 86400 másodperc között van.",
       "invalid_request_timeout": "Az érvényes intervallum 1 és 60 másodperc között van.",
       "invalid_sleep_interval": "Az érvényes intervallum 0 és 60 másodperc között van.",
-      "invalid_percent": "Az érvényes tartomány 0 és 100 százalék között van."
+      "invalid_percent": "Az érvényes tartomány 0 és 100 százalék között van.",
+      "invalid_reset_cycles": "A frissítési ciklusok száma nem lehet kisebb 0-nál."
     }
   },
   "issues": {

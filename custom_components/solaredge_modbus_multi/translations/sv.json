@@ -156,7 +156,8 @@
       "invalid_scan_interval": "Giltigt intervall är 1 till 86400 sekunder.",
       "invalid_request_timeout": "Giltigt intervall är 1 till 60 sekunder.",
       "invalid_sleep_interval": "Giltigt intervall är 0 till 60 sekunder.",
-      "invalid_percent": "Giltigt intervall är 0 till 100 procent."
+      "invalid_percent": "Giltigt intervall är 0 till 100 procent.",
+      "invalid_reset_cycles": "Antalet uppdateringscykler måste vara 0 eller fler."
     }
   },
   "issues": {
