@@ -378,6 +378,7 @@ async def async_remove_config_entry_device(
 
 async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> bool:
     """Migrate old entry."""
+    old_version = (config_entry.version, config_entry.minor_version)
     _LOGGER.debug(
         "Migrating from config version %s.%s",
         config_entry.version,
@@ -475,10 +476,11 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
         # affected users at the replacement option.
         hass.config_entries.async_update_entry(config_entry, version=2, minor_version=3)
 
-    _LOGGER.warning(
-        "Migrated to config version %s.%s",
-        config_entry.version,
-        config_entry.minor_version,
-    )
+    if (config_entry.version, config_entry.minor_version) != old_version:
+        _LOGGER.warning(
+            "Migrated to config version %s.%s",
+            config_entry.version,
+            config_entry.minor_version,
+        )
 
     return True

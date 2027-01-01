@@ -84,12 +84,16 @@
       "invalid_range_format": "Merkintä näyttää alueelta, mutta vain yksi '-' on sallittu aluetta kohden.",
       "invalid_range_lte": "Alueen alkutunnuksen on oltava pienempi tai yhtä suuri kuin lopputunnus.",
       "empty_device_id": "Tunnusluettelo sisältää tyhjän tai määrittämättömän arvon.",
-      "scan_failed": "Vaihtosuuntaajien haku epäonnistui. Tarkista yhteytesi ja yritä uudelleen."
+      "cannot_connect": "Yhteyttä osoitteeseen {host}:{port} ei saatu.",
+      "other_devices": "Nämä laitetunnukset vastasivat, mutta eivät ole SolarEdge-vaihtosuuntaajia: {device_ids}",
+      "no_response": "Ei vastausta näiltä laitetunnuksilta: {device_ids}"
     },
     "abort": {
       "already_configured": "Isäntä ja portti on jo määritetty toisessa keskittimessä.",
       "cannot_connect": "Löydettyyn laitteeseen ei saatu yhteyttä.",
-      "reconfigure_successful": "Uudelleenmääritys onnistui"
+      "reconfigure_successful": "Uudelleenmääritys onnistui",
+      "scan_failed": "Vaihtosuuntaajien haku epäonnistui. Tarkista yhteytesi ja yritä uudelleen.",
+      "no_inverters_found": "Osoitteesta {host}:{port} ei löytynyt SolarEdge-vaihtosuuntaajia."
     },
     "progress": {
       "scanning_for_inverters": "Etsitään SolarEdge-vaihtosuuntaajia..."
@@ -152,7 +156,8 @@
       "invalid_scan_interval": "Kelvollinen aikaväli on 1–86400 sekuntia.",
       "invalid_request_timeout": "Kelvollinen aikaväli on 1–60 sekuntia.",
       "invalid_sleep_interval": "Kelvollinen aikaväli on 0–60 sekuntia.",
-      "invalid_percent": "Kelvollinen alue on 0–100 prosenttia."
+      "invalid_percent": "Kelvollinen alue on 0–100 prosenttia.",
+      "invalid_reset_cycles": "Päivityssyklien määrän on oltava 0 tai enemmän."
     }
   },
   "issues": {

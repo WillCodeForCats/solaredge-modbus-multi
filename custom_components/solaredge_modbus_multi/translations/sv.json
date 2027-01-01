@@ -84,12 +84,16 @@
       "invalid_range_format": "Posten ser ut som ett intervall, men endast ett '-' per intervall är tillåtet.",
       "invalid_range_lte": "Start-ID i ett intervall måste vara mindre än eller lika med slut-ID.",
       "empty_device_id": "ID-listan innehåller ett tomt eller odefinierat värde.",
-      "scan_failed": "Det gick inte att söka efter växelriktare. Kontrollera din anslutning och försök igen."
+      "cannot_connect": "Det gick inte att ansluta till {host}:{port}.",
+      "other_devices": "Dessa enhets-ID svarade men är inte SolarEdge-växelriktare: {device_ids}",
+      "no_response": "Inget svar från dessa enhets-ID: {device_ids}"
     },
     "abort": {
       "already_configured": "Värd och port är redan konfigurerade i en annan hubb.",
       "cannot_connect": "Det gick inte att ansluta till den upptäckta enheten.",
-      "reconfigure_successful": "Omkonfigurationen lyckades"
+      "reconfigure_successful": "Omkonfigurationen lyckades",
+      "scan_failed": "Det gick inte att söka efter växelriktare. Kontrollera din anslutning och försök igen.",
+      "no_inverters_found": "Inga SolarEdge-växelriktare hittades på {host}:{port}."
     },
     "progress": {
       "scanning_for_inverters": "Söker efter SolarEdge-växelriktare..."
@@ -152,7 +156,8 @@
       "invalid_scan_interval": "Giltigt intervall är 1 till 86400 sekunder.",
       "invalid_request_timeout": "Giltigt intervall är 1 till 60 sekunder.",
       "invalid_sleep_interval": "Giltigt intervall är 0 till 60 sekunder.",
-      "invalid_percent": "Giltigt intervall är 0 till 100 procent."
+      "invalid_percent": "Giltigt intervall är 0 till 100 procent.",
+      "invalid_reset_cycles": "Antalet uppdateringscykler måste vara 0 eller fler."
     }
   },
   "issues": {

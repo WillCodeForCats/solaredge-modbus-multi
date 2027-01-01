@@ -84,12 +84,16 @@
       "invalid_range_format": "Invoer ziet eruit als een bereik, maar er is slechts één '-' per bereik toegestaan.",
       "invalid_range_lte": "De start-ID in een bereik moet kleiner zijn dan of gelijk zijn aan de eind-ID.",
       "empty_device_id": "De ID-lijst bevat een lege of ongedefinieerde waarde.",
-      "scan_failed": "Scannen naar omvormers mislukt. Controleer uw verbinding en probeer het opnieuw."
+      "cannot_connect": "Kan geen verbinding maken met {host}:{port}.",
+      "other_devices": "Deze apparaat-ID's reageerden, maar zijn geen SolarEdge-omvormers: {device_ids}",
+      "no_response": "Geen reactie van deze apparaat-ID's: {device_ids}"
     },
     "abort": {
       "already_configured": "Host en poort zijn al geconfigureerd in een andere hub.",
       "cannot_connect": "Kan geen verbinding maken met het gevonden apparaat.",
-      "reconfigure_successful": "De herconfiguratie was succesvol"
+      "reconfigure_successful": "De herconfiguratie was succesvol",
+      "scan_failed": "Scannen naar omvormers mislukt. Controleer uw verbinding en probeer het opnieuw.",
+      "no_inverters_found": "Er zijn geen SolarEdge-omvormers gevonden op {host}:{port}."
     },
     "progress": {
       "scanning_for_inverters": "Scannen naar SolarEdge-omvormers..."
@@ -152,7 +156,8 @@
       "invalid_scan_interval": "Geldig interval is 1 tot 86400 seconden.",
       "invalid_request_timeout": "Geldig interval is 1 tot 60 seconden.",
       "invalid_sleep_interval": "Geldig interval is 0 tot 60 seconden.",
-      "invalid_percent": "Het geldige bereik is 0 tot 100 procent."
+      "invalid_percent": "Het geldige bereik is 0 tot 100 procent.",
+      "invalid_reset_cycles": "Het aantal updatecycli moet 0 of hoger zijn."
     }
   },
   "issues": {

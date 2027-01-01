@@ -22,6 +22,7 @@ REDACT_BATTERY = {
     "via_device",
 }
 REDACT_EVSE = {"identifiers", "C_SerialNumber", "serial_number"}
+REDACT_SYSTEM = {"identifiers"}
 
 
 def format_values(format_input) -> Any:
@@ -149,5 +150,32 @@ async def async_get_config_entry_diagnostics(
             }
         }
         data.update(async_redact_data(evse, REDACT_EVSE))
+
+    if hub.option_virtual_system:
+        system = hub.system
+        power_values = system.power_values
+        virtual_system: dict[str, Any] = {
+            "virtual_system": {
+                "device_info": system.device_info,
+                "has_storage": system.has_storage,
+                "skipped_inverter_ids": hub.skipped_inverter_ids,
+                "export_import_meters": [
+                    f"I{meter.inverter_unit_id}_M{meter.meter_id}"
+                    for meter in system.export_import_meters
+                ],
+                # Not keyed by uid_base because it contains the serial number.
+                # None is a scope that has not been set yet.
+                "production_meter_scopes": {
+                    f"I{meter.inverter_unit_id}_M{meter.meter_id}": (
+                        system.production_meter_scopes.get(meter.uid_base)
+                    )
+                    for meter in system.production_meters
+                },
+                "solar_ac_source": system.solar_ac_source,
+                "solar_ac_power": system.solar_ac_power,
+                "power_values": {key: power_values[key] for key in system.power_keys},
+            }
+        }
+        data.update(async_redact_data(virtual_system, REDACT_SYSTEM))
 
     return data

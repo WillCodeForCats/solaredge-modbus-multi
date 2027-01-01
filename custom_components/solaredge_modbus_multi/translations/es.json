@@ -84,12 +84,16 @@
       "invalid_range_format": "La entrada parece un rango, pero solo se permite un '-' por rango.",
       "invalid_range_lte": "El ID inicial de un rango debe ser menor o igual que el ID final.",
       "empty_device_id": "La lista de ID contiene un valor vacío o indefinido.",
-      "scan_failed": "No se pudo escanear los inversores. Verifique su conexión e inténtelo de nuevo."
+      "cannot_connect": "No se pudo conectar con {host}:{port}.",
+      "other_devices": "Estos ID de dispositivo respondieron, pero no son inversores SolarEdge: {device_ids}",
+      "no_response": "Sin respuesta de estos ID de dispositivo: {device_ids}"
     },
     "abort": {
       "already_configured": "El host y el puerto ya están configurados en otro hub.",
       "cannot_connect": "No se pudo conectar con el dispositivo detectado.",
-      "reconfigure_successful": "La reconfiguración se realizó correctamente"
+      "reconfigure_successful": "La reconfiguración se realizó correctamente",
+      "scan_failed": "No se pudo escanear los inversores. Verifique su conexión e inténtelo de nuevo.",
+      "no_inverters_found": "No se encontraron inversores SolarEdge en {host}:{port}."
     },
     "progress": {
       "scanning_for_inverters": "Buscando inversores SolarEdge..."
@@ -152,7 +156,8 @@
       "invalid_scan_interval": "El intervalo válido es de 1 a 86400 segundos.",
       "invalid_request_timeout": "El intervalo válido es de 1 a 60 segundos.",
       "invalid_sleep_interval": "El intervalo válido es de 0 a 60 segundos.",
-      "invalid_percent": "El rango válido es de 0 a 100 por ciento."
+      "invalid_percent": "El rango válido es de 0 a 100 por ciento.",
+      "invalid_reset_cycles": "El número de ciclos de actualización debe ser 0 o mayor."
     }
   },
   "issues": {

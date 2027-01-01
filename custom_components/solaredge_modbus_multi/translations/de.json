@@ -84,12 +84,16 @@
       "invalid_range_format": "Der Eintrag sieht aus wie ein Bereich, es ist jedoch nur ein „-“ pro Bereich zulässig.",
       "invalid_range_lte": "Die Start-ID in einem Bereich muss kleiner oder gleich der End-ID sein.",
       "empty_device_id": "Die ID-Liste enthält einen leeren oder undefinierten Wert.",
-      "scan_failed": "Suche nach Wechselrichtern fehlgeschlagen. Bitte überprüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+      "cannot_connect": "Verbindung zu {host}:{port} konnte nicht hergestellt werden.",
+      "other_devices": "Diese Geräte-IDs haben geantwortet, sind aber keine SolarEdge-Wechselrichter: {device_ids}",
+      "no_response": "Keine Antwort von diesen Geräte-IDs: {device_ids}"
     },
     "abort": {
       "already_configured": "Host und Port sind bereits in einem anderen Hub konfiguriert.",
       "cannot_connect": "Verbindung zum gefundenen Gerät konnte nicht hergestellt werden.",
-      "reconfigure_successful": "Die Neukonfiguration war erfolgreich"
+      "reconfigure_successful": "Die Neukonfiguration war erfolgreich",
+      "scan_failed": "Suche nach Wechselrichtern fehlgeschlagen. Bitte überprüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+      "no_inverters_found": "Unter {host}:{port} wurden keine SolarEdge-Wechselrichter gefunden."
     },
     "progress": {
       "scanning_for_inverters": "Suche nach SolarEdge-Wechselrichtern..."
@@ -152,7 +156,8 @@
       "invalid_scan_interval": "Gültiges Intervall ist 1 bis 86400 Sekunden.",
       "invalid_request_timeout": "Gültiges Intervall ist 1 bis 60 Sekunden.",
       "invalid_sleep_interval": "Gültiges Intervall ist 0 bis 60 Sekunden.",
-      "invalid_percent": "Gültiges Bereich ist 0 bis 100 Prozent."
+      "invalid_percent": "Gültiges Bereich ist 0 bis 100 Prozent.",
+      "invalid_reset_cycles": "Die Anzahl der Aktualisierungszyklen muss 0 oder größer sein."
     }
   },
   "issues": {

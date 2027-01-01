@@ -430,20 +430,23 @@ async def test_scan_complete_aborts_when_no_inverters_found(hass, mock_scanner):
     result = await _run_scan(hass, SETUP_SCAN_FAST)
 
     assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == (
-        "Scan failed: No SolarEdge devices were detected at 192.168.1.50:1502"
-    )
+    assert result["reason"] == "no_inverters_found"
+    assert result["description_placeholders"] == {
+        "host": "192.168.1.50",
+        "port": "1502",
+    }
 
 
 @pytest.mark.usefixtures("enable_custom_integrations")
-async def test_scan_complete_aborts_on_connection_error(hass, mock_scanner):
+async def test_scan_complete_aborts_on_connection_error(hass, mock_scanner, caplog):
     """A scanner connection error is passed to scan_complete and aborts."""
     mock_scanner.connect.side_effect = ScannerConnectionError("no route to host")
 
     result = await _run_scan(hass, SETUP_SCAN_FAST)
 
     assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "Scan failed: no route to host"
+    assert result["reason"] == "scan_failed"
+    assert "192.168.1.50:1502 failed: no route to host" in caplog.text
     mock_scanner.scan_list.assert_not_awaited()
     mock_scanner.disconnect.assert_awaited_once()
 
@@ -456,7 +459,7 @@ async def test_scan_complete_aborts_on_scan_error(hass, mock_scanner):
     result = await _run_scan(hass, SETUP_SCAN_FAST)
 
     assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "Scan failed: connection reset"
+    assert result["reason"] == "scan_failed"
     mock_scanner.disconnect.assert_awaited_once()
 
 
@@ -574,14 +577,10 @@ async def test_manual_bypass_invalid_device_list(
 
 @pytest.mark.usefixtures("enable_custom_integrations")
 async def test_manual_invalid_device_list_without_bypass(hass, mock_scanner):
-    """Without bypass, an ID list parse error is reported on the host field.
-
-    Parse errors are HomeAssistantError, which the manual step's scanner
-    error handler maps to the host field.
-    """
+    """Without bypass, an ID list parse error is reported without connecting."""
     result = await _start_manual(hass, **{ConfName.DEVICE_LIST: "3-1"})
 
-    assert result["errors"] == {CONF_HOST: "invalid_range_lte"}
+    assert result["errors"] == {ConfName.DEVICE_LIST: "invalid_range_lte"}
     mock_scanner.connect.assert_not_awaited()
     mock_scanner.disconnect.assert_awaited_once()
 
@@ -595,7 +594,11 @@ async def test_manual_connection_error(hass, mock_scanner):
 
     result = await _start_manual(hass)
 
-    assert result["errors"] == {CONF_HOST: "no route to host"}
+    assert result["errors"] == {CONF_HOST: "cannot_connect"}
+    assert result["description_placeholders"] == {
+        "host": "192.168.1.50",
+        "port": "1502",
+    }
     mock_scanner.disconnect.assert_awaited_once()
 
     await _recover_manual(hass, result, mock_scanner)
@@ -603,39 +606,46 @@ async def test_manual_connection_error(hass, mock_scanner):
 
 @pytest.mark.usefixtures("enable_custom_integrations")
 @pytest.mark.parametrize(
-    ("device_list", "check_result", "errors"),
+    ("device_list", "check_result", "error", "placeholders"),
     [
         (
             "1-2",
-            {"inverters": [1], "other_devices": [2], "no_response": []},
-            {ConfName.DEVICE_LIST: "Invalid devices found at ID(s): [2]"},
+            {"inverters": [1], "other_devices": [2, 3], "no_response": []},
+            "other_devices",
+            {"device_ids": "2, 3"},
         ),
         (
             "1-2",
             {"inverters": [1], "other_devices": [], "no_response": [2]},
-            {ConfName.DEVICE_LIST: "No response from ID(s): [2]"},
+            "no_response",
+            {"device_ids": "2"},
         ),
         (
             "1-2",
             {"inverters": [], "other_devices": [], "no_response": []},
-            {CONF_HOST: "No inverter devices found in ID list."},
+            "invalid_inverter_count",
+            {},
         ),
         (
             "1-33",
             {"inverters": list(range(1, 34)), "other_devices": [], "no_response": []},
-            {ConfName.DEVICE_LIST: "invalid_inverter_count"},
+            "invalid_inverter_count",
+            {},
         ),
     ],
 )
 async def test_manual_check_list_errors(
-    hass, mock_scanner, device_list, check_result, errors
+    hass, mock_scanner, device_list, check_result, error, placeholders
 ):
     """Scanner check results that aren't 1-32 inverters show an error."""
     mock_scanner.check_list.return_value = check_result
 
     result = await _start_manual(hass, **{ConfName.DEVICE_LIST: device_list})
 
-    assert result["errors"] == errors
+    assert result["errors"] == {ConfName.DEVICE_LIST: error}
+    assert result["description_placeholders"] == placeholders
+    # the form still shows the list as it was entered
+    assert result["data_schema"]({})[ConfName.DEVICE_LIST] == device_list
 
     await _recover_manual(hass, result, mock_scanner)
 

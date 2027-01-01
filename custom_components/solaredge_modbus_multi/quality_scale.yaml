@@ -6,7 +6,13 @@ rules:
   appropriate-polling: done
   brands: done
   common-modules: done
-  config-flow: done
+  config-flow:
+    status: done
+    comment: |
+      The polling interval is kept as an option on purpose. It is a critical
+      feature: many users poll faster than the default of 10 seconds.
+      The name field is kept for now because a hub can have several devices, so
+      it can't take the name of a single device.
   config-flow-test-coverage: done
   dependency-transparency: done
   docs-actions:

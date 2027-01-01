@@ -84,12 +84,16 @@
       "invalid_range_format": "Intrarea pare a fi un interval, dar este permis doar un singur '-' per interval.",
       "invalid_range_lte": "ID-ul de început al unui interval trebuie să fie mai mic sau egal cu ID-ul de sfârșit.",
       "empty_device_id": "Lista de ID-uri conține o valoare goală sau nedefinită.",
-      "scan_failed": "Scanarea invertoarelor a eșuat. Verificați conexiunea și încercați din nou."
+      "cannot_connect": "Nu s-a putut conecta la {host}:{port}.",
+      "other_devices": "Aceste ID-uri de dispozitiv au răspuns, dar nu sunt invertoare SolarEdge: {device_ids}",
+      "no_response": "Niciun răspuns de la aceste ID-uri de dispozitiv: {device_ids}"
     },
     "abort": {
       "already_configured": "Gazda și portul sunt deja configurate într-un alt hub.",
       "cannot_connect": "Nu s-a putut conecta la dispozitivul descoperit.",
-      "reconfigure_successful": "Reconfigurarea a fost efectuată cu succes"
+      "reconfigure_successful": "Reconfigurarea a fost efectuată cu succes",
+      "scan_failed": "Scanarea invertoarelor a eșuat. Verificați conexiunea și încercați din nou.",
+      "no_inverters_found": "Nu s-au găsit invertoare SolarEdge la {host}:{port}."
     },
     "progress": {
       "scanning_for_inverters": "Se caută invertoare SolarEdge..."
@@ -152,7 +156,8 @@
       "invalid_scan_interval": "Intervalul valid este 1 până la 86400 de secunde.",
       "invalid_request_timeout": "Intervalul valid este 1 până la 60 de secunde.",
       "invalid_sleep_interval": "Intervalul valid este 0 până la 60 de secunde.",
-      "invalid_percent": "Intervalul valid este 0 până la 100 la sută."
+      "invalid_percent": "Intervalul valid este 0 până la 100 la sută.",
+      "invalid_reset_cycles": "Numărul de cicluri de actualizare trebuie să fie 0 sau mai mare."
     }
   },
   "issues": {
