@@ -31,7 +31,12 @@ def async_demand_sensor_entities(
         cls(meter, config_entry, coordinator)
         for meter in hub.meters
         if meter.has_demand
-        for cls in (GridDemand, PeakGridDemand, BillingPeakGridDemand)
+        for cls in (
+            GridDemand,
+            PeakGridDemand,
+            BillingPeakGridDemand,
+            BillingSumGridDemand,
+        )
     ]
 
 
@@ -178,4 +183,43 @@ class BillingPeakGridDemand(PeakGridDemandBase):
             "peak_time": None if peak is None else peak[1],
             "last_period_peak": None if last is None else round(last[0], 3),
             "last_period_peak_time": None if last is None else last[1],
+        }
+
+
+class BillingSumGridDemand(PeakGridDemandBase):
+    """Sum of the highest grid demand of each day this billing period.
+
+    Today's peak so far is included.
+    """
+
+    _attr_icon = "mdi:sigma"
+    _attr_name = "Sum of Daily Peaks"
+
+    def __init__(self, meter, config_entry, coordinator):
+        """Initialize the billing period sum of daily peaks."""
+        super().__init__(meter, config_entry, coordinator)
+        self._attr_unique_id = f"{meter.uid_base}_sum_grid_demand_billing_period"
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the native value."""
+        total = self._platform.demand.billing_sum(dt_util.now().date())
+        return None if total is None else total[0]
+
+    @property
+    def extra_state_attributes(self):
+        """Return when the period started, the days counted, and the last period.
+
+        A day without any fully measured interval is not counted.
+        """
+        demand = self._platform.demand
+        today = dt_util.now().date()
+        start = demand.billing_start(today)
+        total = demand.billing_sum(today)
+        last = None if start is None else demand.billing_sum(start - timedelta(days=1))
+        return {
+            "period_start": None if start is None else start.isoformat(),
+            "days": None if total is None else total[1],
+            "last_period_sum": None if last is None else round(last[0], 3),
+            "last_period_days": None if last is None else last[1],
         }

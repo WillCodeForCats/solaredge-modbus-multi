@@ -101,19 +101,28 @@ class DemandTracker:
             day = day.replace(day=1) - timedelta(days=1)
         return day.replace(day=self.billing_day)
 
+    def _billing_peaks(self, day: date) -> list[tuple[float, str]]:
+        """Return the peak of each day in the billing period that contains day."""
+        if self.mode is None or (first := self.billing_start(day)) is None:
+            return []
+        return [
+            peaks[self.mode]
+            for peak_day, peaks in self._peaks.items()
+            if self.billing_start(date.fromisoformat(peak_day)) == first
+        ]
+
     def billing_peak(self, day: date) -> tuple[float, str] | None:
         """Return the highest demand of the billing period that contains day."""
-        if self.mode is None or (first := self.billing_start(day)) is None:
+        return max(self._billing_peaks(day), key=lambda peak: peak[0], default=None)
+
+    def billing_sum(self, day: date) -> tuple[float, int] | None:
+        """Return the sum of the daily peaks of the billing period that contains day.
+
+        The second value is the number of days that have a peak.
+        """
+        if not (peaks := self._billing_peaks(day)):
             return None
-        return max(
-            (
-                peaks[self.mode]
-                for peak_day, peaks in self._peaks.items()
-                if self.billing_start(date.fromisoformat(peak_day)) == first
-            ),
-            key=lambda peak: peak[0],
-            default=None,
-        )
+        return sum(peak[0] for peak in peaks), len(peaks)
 
     def update(self, time: datetime, energy: tuple[float, float], source: str) -> None:
         """Add a reading of the total (imported, exported) energy in Wh.
