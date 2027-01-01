@@ -66,9 +66,10 @@ class DemandTracker:
 
     @staticmethod
     def valid_interval(minutes: float) -> bool:
-        """Return True if intervals of this length divide a day evenly."""
+        """Return True if this is whole minutes and divides a day evenly."""
         return (
             DemandIntervalLimit.MIN <= minutes <= DemandIntervalLimit.MAX
+            and minutes % 1 == 0
             and 1440 % minutes == 0
         )
 

@@ -112,7 +112,8 @@ class DemandInterval(DemandNumberBase):
     _key = "interval"
     _default = int(DemandIntervalLimit.DEFAULT)
     _invalid_message = (
-        "Interval must divide a day into equal parts, for example 15, 30, or 60 minutes"
+        "Interval must be whole minutes and divide a day into equal parts, "
+        "for example 15, 30, or 60 minutes"
     )
 
     def _valid(self, value: float) -> bool:

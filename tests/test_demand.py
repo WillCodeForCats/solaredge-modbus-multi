@@ -569,6 +569,7 @@ def test_disabled_settings_use_defaults():
         (DemandInterval, "unknown", 15),
         (DemandInterval, "nan", 15),
         (DemandInterval, "7", 15),
+        (DemandInterval, "7.5", 15),
         (DemandInterval, "60.0", 60),
         (DemandBillingDay, None, 1),
         (DemandBillingDay, "nan", 1),
@@ -608,7 +609,7 @@ async def test_change_settings():
     assert meter.demand.mode is DemandMode.NET
 
 
-@pytest.mark.parametrize("value", [1, 7, 15.5, 45.5, 50, 1441])
+@pytest.mark.parametrize("value", [1, 7, 7.5, 15.5, 22.5, 45.5, 50, 1441])
 async def test_interval_must_divide_a_day(value):
     """Test an interval that can't be aligned to the clock is rejected."""
     meter = _meter()
