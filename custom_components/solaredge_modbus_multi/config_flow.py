@@ -18,7 +18,13 @@ from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT, CONF_SCAN_INTER
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import AbortFlow
 from homeassistant.exceptions import HomeAssistantError
-import homeassistant.helpers.config_validation as cv
+from homeassistant.helpers.selector import (
+    BooleanSelector,
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
+    TextSelector,
+)
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 import voluptuous as vol
 
@@ -39,6 +45,14 @@ from .const import (
 from .helpers import default_virtual_system, device_list_from_string, host_valid
 from .scanner import ScannerConnectionError, SolarEdgeDeviceScanner
 
+# NumberSelector returns a float, but these values are stored as integers. There
+# is no min or max because the flow steps check the range, which gives the user a
+# translated error.
+INTEGER_SELECTOR = vol.All(
+    NumberSelector(NumberSelectorConfig(mode=NumberSelectorMode.BOX)),
+    vol.Coerce(int),
+)
+
 
 class ScanOtherDeviceError(HomeAssistantError):
     """Device IDs that responded but aren't SolarEdge inverters."""
@@ -53,16 +67,18 @@ def generate_config_schema(step_id: str, user_input: dict[str, Any]) -> vol.Sche
     schema: dict[vol.Marker, Any] = {}
 
     if step_id == "user":
-        schema |= {vol.Required(CONF_NAME, default=user_input[CONF_NAME]): cv.string}
+        schema |= {
+            vol.Required(CONF_NAME, default=user_input[CONF_NAME]): TextSelector()
+        }
 
     if step_id in ["reconfigure", "confirm", "user"]:
         schema |= {
-            vol.Required(CONF_HOST, default=user_input[CONF_HOST]): cv.string,
-            vol.Required(CONF_PORT, default=user_input[CONF_PORT]): vol.Coerce(int),
+            vol.Required(CONF_HOST, default=user_input[CONF_HOST]): TextSelector(),
+            vol.Required(CONF_PORT, default=user_input[CONF_PORT]): INTEGER_SELECTOR,
             vol.Required(
                 f"{ConfName.DEVICE_LIST}",
                 default=user_input[ConfName.DEVICE_LIST],
-            ): cv.string,
+            ): TextSelector(),
         }
 
     return vol.Schema(schema)
@@ -233,7 +249,7 @@ class SolaredgeModbusMultiConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="zeroconf_confirm",
             data_schema=vol.Schema(
-                {vol.Optional(CONF_NAME, default=DEFAULT_NAME): cv.string}
+                {vol.Optional(CONF_NAME, default=DEFAULT_NAME): TextSelector()}
             ),
             description_placeholders={
                 CONF_HOST: self._discovered[CONF_HOST],
@@ -321,11 +337,15 @@ class SolaredgeModbusMultiConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="scan_ask_host",
             data_schema=vol.Schema(
                 {
-                    vol.Optional(CONF_NAME, default=user_input[CONF_NAME]): cv.string,
-                    vol.Required(CONF_HOST, default=user_input[CONF_HOST]): cv.string,
-                    vol.Required(CONF_PORT, default=user_input[CONF_PORT]): vol.Coerce(
-                        int
-                    ),
+                    vol.Optional(
+                        CONF_NAME, default=user_input[CONF_NAME]
+                    ): TextSelector(),
+                    vol.Required(
+                        CONF_HOST, default=user_input[CONF_HOST]
+                    ): TextSelector(),
+                    vol.Required(
+                        CONF_PORT, default=user_input[CONF_PORT]
+                    ): INTEGER_SELECTOR,
                 },
             ),
             errors=errors,
@@ -478,19 +498,23 @@ class SolaredgeModbusMultiConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="manual",
             data_schema=vol.Schema(
                 {
-                    vol.Optional(CONF_NAME, default=user_input[CONF_NAME]): cv.string,
-                    vol.Required(CONF_HOST, default=user_input[CONF_HOST]): cv.string,
-                    vol.Required(CONF_PORT, default=user_input[CONF_PORT]): vol.Coerce(
-                        int
-                    ),
+                    vol.Optional(
+                        CONF_NAME, default=user_input[CONF_NAME]
+                    ): TextSelector(),
+                    vol.Required(
+                        CONF_HOST, default=user_input[CONF_HOST]
+                    ): TextSelector(),
+                    vol.Required(
+                        CONF_PORT, default=user_input[CONF_PORT]
+                    ): INTEGER_SELECTOR,
                     vol.Required(
                         f"{ConfName.DEVICE_LIST}",
                         default=user_input[ConfName.DEVICE_LIST],
-                    ): cv.string,
+                    ): TextSelector(),
                     vol.Optional(
                         BYPASS_DEVICE_CHECK,
                         default=user_input.get(BYPASS_DEVICE_CHECK, False),
-                    ): cv.boolean,
+                    ): BooleanSelector(),
                 },
             ),
             errors=errors,
@@ -675,39 +699,39 @@ class SolaredgeModbusMultiOptionsFlowHandler(OptionsFlowWithReload):
                     vol.Optional(
                         CONF_SCAN_INTERVAL,
                         default=user_input[CONF_SCAN_INTERVAL],
-                    ): vol.Coerce(int),
+                    ): INTEGER_SELECTOR,
                     vol.Optional(
                         f"{ConfName.CLOSE_AFTER_POLLING}",
                         default=user_input[ConfName.CLOSE_AFTER_POLLING],
-                    ): cv.boolean,
+                    ): BooleanSelector(),
                     vol.Optional(
                         f"{ConfName.DETECT_METERS}",
                         default=user_input[ConfName.DETECT_METERS],
-                    ): cv.boolean,
+                    ): BooleanSelector(),
                     vol.Optional(
                         f"{ConfName.DETECT_BATTERIES}",
                         default=user_input[ConfName.DETECT_BATTERIES],
-                    ): cv.boolean,
+                    ): BooleanSelector(),
                     vol.Optional(
                         f"{ConfName.DETECT_EXTRAS}",
                         default=user_input[ConfName.DETECT_EXTRAS],
-                    ): cv.boolean,
+                    ): BooleanSelector(),
                     vol.Optional(
                         f"{ConfName.VIRTUAL_SYSTEM}",
                         default=user_input[ConfName.VIRTUAL_SYSTEM],
-                    ): cv.boolean,
+                    ): BooleanSelector(),
                     vol.Optional(
                         f"{ConfName.ADV_PWR_CONTROL}",
                         default=user_input[ConfName.ADV_PWR_CONTROL],
-                    ): cv.boolean,
+                    ): BooleanSelector(),
                     vol.Optional(
                         f"{ConfName.REQUEST_TIMEOUT}",
                         default=user_input[ConfName.REQUEST_TIMEOUT],
-                    ): vol.Coerce(int),
+                    ): INTEGER_SELECTOR,
                     vol.Optional(
                         f"{ConfName.SLEEP_AFTER_WRITE}",
                         default=user_input[ConfName.SLEEP_AFTER_WRITE],
-                    ): vol.Coerce(int),
+                    ): INTEGER_SELECTOR,
                 },
             ),
             errors=errors,
@@ -757,15 +781,20 @@ class SolaredgeModbusMultiOptionsFlowHandler(OptionsFlowWithReload):
                     vol.Optional(
                         f"{ConfName.ALLOW_BATTERY_ENERGY_RESET}",
                         default=user_input[ConfName.ALLOW_BATTERY_ENERGY_RESET],
-                    ): cv.boolean,
+                    ): BooleanSelector(),
                     vol.Optional(
                         f"{ConfName.BATTERY_ENERGY_RESET_CYCLES}",
                         default=user_input[ConfName.BATTERY_ENERGY_RESET_CYCLES],
-                    ): vol.Coerce(int),
+                    ): vol.All(
+                        NumberSelector(
+                            NumberSelectorConfig(min=0, mode=NumberSelectorMode.BOX)
+                        ),
+                        vol.Coerce(int),
+                    ),
                     vol.Optional(
                         f"{ConfName.BATTERY_RATING_ADJUST}",
                         default=user_input[ConfName.BATTERY_RATING_ADJUST],
-                    ): vol.Coerce(int),
+                    ): INTEGER_SELECTOR,
                 }
             ),
             errors=errors,
@@ -800,11 +829,11 @@ class SolaredgeModbusMultiOptionsFlowHandler(OptionsFlowWithReload):
                     vol.Required(
                         f"{ConfName.ADV_STORAGE_CONTROL}",
                         default=user_input[ConfName.ADV_STORAGE_CONTROL],
-                    ): cv.boolean,
+                    ): BooleanSelector(),
                     vol.Required(
                         f"{ConfName.ADV_SITE_LIMIT_CONTROL}",
                         default=user_input[ConfName.ADV_SITE_LIMIT_CONTROL],
-                    ): cv.boolean,
+                    ): BooleanSelector(),
                 }
             ),
             errors=errors,
