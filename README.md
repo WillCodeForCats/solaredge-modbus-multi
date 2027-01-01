@@ -75,7 +75,10 @@ A Consumption meter can't be used, because it measures the home's total load, in
 and not what comes from the grid.
 
 The polling frequency must be shorter than 10% of the interval, which is 90 seconds for 15 minutes. If it isn't, demand
-can't be measured and a repair issue is shown. If you don't use Grid Demand, disable its device.
+can't be measured and a repair issue is shown.
+
+If you don't want Grid Demand, open its device page and select **Disable device** from the menu. This also clears the repair
+issue. The device can't be deleted while its meter is in use, but it can be enabled again at any time.
 
 See [Grid Demand Tracking](https://github.com/WillCodeForCats/solaredge-modbus-multi/wiki/Grid-Demand-Tracking) in the wiki for details.
 
