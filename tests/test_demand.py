@@ -28,6 +28,7 @@ from custom_components.solaredge_modbus_multi.demand_select import (
 )
 from custom_components.solaredge_modbus_multi.demand_sensor import (
     BillingPeakGridDemand,
+    BillingSumGridDemand,
     GridDemand,
     PeakGridDemand,
     async_demand_sensor_entities,
@@ -370,6 +371,43 @@ def test_billing_peak_follows_billing_day_and_mode():
     assert tracker.billing_peak(day) is None
 
 
+def test_billing_sum_follows_billing_day_and_mode():
+    """Test the daily peaks of only the billing period are added."""
+    tracker = _tracker_with_peaks(
+        {"2026-05-20": (9, 1), "2026-06-05": (5, 4), "2026-06-12": (6, 2)}
+    )
+    day = date(2026, 6, 13)
+
+    assert tracker.billing_sum(day) == (11, 2)
+    assert tracker.billing_sum(date(2026, 5, 31)) == (9, 1)
+    assert tracker.billing_sum(date(2026, 7, 1)) is None
+
+    tracker.billing_day = 15
+    assert tracker.billing_sum(day) == (20, 3)
+
+    tracker.mode = DemandMode.NET
+    assert tracker.billing_sum(day) == (7, 3)
+
+    tracker.billing_day = None
+    assert tracker.billing_sum(day) is None
+
+
+def test_billing_sum_counts_each_day_once():
+    """Test a higher interval replaces that day's peak in the sum."""
+    tracker = _tracker()
+    tracker.billing_day = 1
+    site = _Site(tracker, _time(23, 29))
+    site.run(_time(23, 45), import_kw=2)
+    site.run(_time(0, 0, day=11), import_kw=5)
+    site.run(_time(0, 15, day=11), import_kw=1)
+
+    assert tracker.billing_sum(date(2026, 6, 11)) == (pytest.approx(6), 2)
+
+    site.run(_time(0, 30, day=11), import_kw=3)
+
+    assert tracker.billing_sum(date(2026, 6, 11)) == (pytest.approx(8), 2)
+
+
 def test_peaks_are_kept_for_two_billing_periods():
     """Test a new interval only removes days too old to be used."""
     tracker = _tracker_with_peaks({"2026-04-01": (9, 9), "2026-05-01": (8, 8)})
@@ -443,12 +481,13 @@ def test_each_export_import_meter_has_its_own_sensors():
         SimpleNamespace(meters=meters), None, _coordinator()
     )
 
-    assert [(e.unique_id, e.name) for e in entities[:3]] == [
+    assert [(e.unique_id, e.name) for e in entities[:4]] == [
         ("I1M1_grid_demand", "Last Interval"),
         ("I1M1_peak_grid_demand_today", "Peak Today"),
         ("I1M1_peak_grid_demand_billing_period", "Peak This Billing Period"),
+        ("I1M1_sum_grid_demand_billing_period", "Sum of Daily Peaks"),
     ]
-    assert len({e.unique_id for e in entities}) == 6
+    assert len({e.unique_id for e in entities}) == 8
     assert {e._platform.meter_id for e in entities} == {1, 4}
     for entity in entities:
         assert entity.device_info == entity._platform.demand_device_info
@@ -645,4 +684,34 @@ def test_billing_peak_sensor():
             "peak_time": "2026-06-05T18:00:00",
             "last_period_peak": 7.123,
             "last_period_peak_time": "2026-05-20T18:00:00",
+        }
+
+
+def test_billing_sum_sensor():
+    """Test the sensor shows the sum for this and the last billing period."""
+    meter = _meter()
+    sensor = BillingSumGridDemand(meter, None, _coordinator(success=False))
+
+    assert sensor.available
+    assert sensor.native_value is None
+    assert set(sensor.extra_state_attributes.values()) == {None}
+
+    meter.demand = _tracker_with_peaks(
+        {
+            "2026-05-20": (7.12345, 1),
+            "2026-06-02": (1, 1),
+            "2026-06-05": (5, 4),
+            "2026-06-10": (4, 2),
+        },
+        billing_day=3,
+    )
+    with patch.object(
+        demand_sensor.dt_util, "now", return_value=dt_util.as_local(_time(12))
+    ):
+        assert sensor.native_value == 9
+        assert sensor.extra_state_attributes == {
+            "period_start": "2026-06-03",
+            "days": 2,
+            "last_period_sum": 8.123,
+            "last_period_days": 2,
         }

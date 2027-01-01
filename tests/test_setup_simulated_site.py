@@ -329,6 +329,7 @@ async def test_grid_demand_child_device(hass, connection):
         ("sensor", f"{uid}_grid_demand", "unknown"),
         ("sensor", f"{uid}_peak_grid_demand_today", "unknown"),
         ("sensor", f"{uid}_peak_grid_demand_billing_period", "unknown"),
+        ("sensor", f"{uid}_sum_grid_demand_billing_period", "unknown"),
         ("number", f"{uid}_demand_interval", "15"),
         ("number", f"{uid}_demand_billing_day", "1"),
         ("select", f"{uid}_demand_measurement", "Import Only"),
