@@ -17,12 +17,13 @@ from homeassistant.helpers import (
     entity_registry as er,
     issue_registry as ir,
 )
+from homeassistant.util import dt as dt_util
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.solaredge_modbus_multi import _async_register_parent_devices
 from custom_components.solaredge_modbus_multi.components import InverterData
-from custom_components.solaredge_modbus_multi.const import DOMAIN, ConfName
+from custom_components.solaredge_modbus_multi.const import DOMAIN, ConfName, DemandMode
 from custom_components.solaredge_modbus_multi.diagnostics import (
     async_get_config_entry_diagnostics,
 )
@@ -360,6 +361,50 @@ async def test_grid_demand_child_device(hass, connection):
 
     # the first poll was measured
     assert meter.demand.as_dict()["last_energy"] is not None
+
+
+async def test_grid_demand_settings_survive_reload_while_offline(hass, connection):
+    """The grid demand settings and peaks are kept if polling fails before a reload."""
+    entry = await _setup(hass)
+    uid = "SE10K-RWS_7E123456_M1"
+    settings = {
+        f"number:{uid}_demand_interval": "30",
+        f"number:{uid}_demand_billing_day": "17",
+        f"select:{uid}_demand_measurement": "Import Minus Export",
+    }
+    for key, value in settings.items():
+        platform = key.split(":")[0]
+        service, field = {
+            "number": ("set_value", "value"),
+            "select": ("select_option", "option"),
+        }[platform]
+        await hass.services.async_call(
+            platform,
+            service,
+            {"entity_id": _state(hass, entry, key).entity_id, field: value},
+            blocking=True,
+        )
+    coordinator = entry.runtime_data.coordinator
+    await coordinator.async_refresh()
+    today = dt_util.now().date()
+    peak = (4.2, dt_util.now().isoformat())
+    demand = entry.runtime_data.hub.meters[0].demand
+    demand._peaks = {today.isoformat(): dict.fromkeys(DemandMode, peak)}
+
+    coordinator.async_set_update_error(HomeAssistantError("offline"))
+    await hass.async_block_till_done()
+    ac_power = "SE10K-RWS_7E123456_ac_power"
+    assert _state(hass, entry, ac_power).state == STATE_UNAVAILABLE
+
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert {key: _state(hass, entry, key).state for key in settings} == settings
+    demand = entry.runtime_data.hub.meters[0].demand
+    assert demand.interval == 30
+    assert demand.billing_day == 17
+    assert demand.mode is DemandMode.NET
+    assert demand.peak(today) == peak
 
 
 @pytest.mark.parametrize("has_from_info", [True, False])

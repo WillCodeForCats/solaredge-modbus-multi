@@ -69,6 +69,11 @@ class SolarEdgeDemandSettingEntity(SolarEdgeDemandEntity, RestoreEntity):
     _attr_entity_category = EntityCategory.CONFIG
     _entity_domain: str
 
+    @property
+    def available(self) -> bool:
+        """Return True, a setting stored as unavailable could not be restored."""
+        return True
+
     def is_disabled(self, ent_reg: er.EntityRegistry) -> bool:
         """Return True if this entity is disabled in the entity registry."""
         entity_id = ent_reg.async_get_entity_id(
