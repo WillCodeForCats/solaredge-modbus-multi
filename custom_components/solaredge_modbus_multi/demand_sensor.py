@@ -189,9 +189,11 @@ class BillingPeakGridDemand(PeakGridDemandBase):
 class BillingSumGridDemand(PeakGridDemandBase):
     """Sum of the highest grid demand of each day this billing period.
 
-    Today's peak so far is included.
+    Today's peak so far is included. Disabled by default because only NV Energy is
+    known to use this method.
     """
 
+    _attr_entity_registry_enabled_default = False
     _attr_icon = "mdi:sigma"
     _attr_name = "Sum of Daily Peaks"
 

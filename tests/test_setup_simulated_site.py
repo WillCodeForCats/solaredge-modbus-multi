@@ -329,7 +329,6 @@ async def test_grid_demand_child_device(hass, connection):
         ("sensor", f"{uid}_grid_demand", "unknown"),
         ("sensor", f"{uid}_peak_grid_demand_today", "unknown"),
         ("sensor", f"{uid}_peak_grid_demand_billing_period", "unknown"),
-        ("sensor", f"{uid}_sum_grid_demand_billing_period", "unknown"),
         ("number", f"{uid}_demand_interval", "15"),
         ("number", f"{uid}_demand_billing_day", "1"),
         ("select", f"{uid}_demand_measurement", "Import Only"),
@@ -337,6 +336,15 @@ async def test_grid_demand_child_device(hass, connection):
         entity_id = entity_registry.async_get_entity_id(platform, DOMAIN, unique_id)
         assert hass.states.get(entity_id).state == state, unique_id
         device_ids.add(entity_registry.async_get(entity_id).device_id)
+
+    # only one utility is known to use the sum, so it is disabled by default
+    daily_sum = entity_registry.async_get(
+        entity_registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{uid}_sum_grid_demand_billing_period"
+        )
+    )
+    assert daily_sum.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    device_ids.add(daily_sum.device_id)
 
     assert len(device_ids) == 1
     child = device_registry.async_get(device_ids.pop())
