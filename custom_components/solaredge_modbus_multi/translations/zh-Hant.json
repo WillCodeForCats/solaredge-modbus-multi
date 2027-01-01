@@ -191,6 +191,10 @@
       "title": "逆變器裝置 ID 無效",
       "description": "位於 {host} 的逆變器裝置 ID {device_id} 沒有回應，或不是有效的 SolarEdge 逆變器，已略過。若裝置已更換或其 ID 已變更，請在中樞設定中更新逆變器裝置 ID 清單；否則請檢查裝置與 Modbus/TCP 連線。"
     },
+    "device_missing": {
+      "title": "找不到裝置",
+      "description": "{host} 上的 {device} 先前已設定，但在中樞啟動時找不到。它已被略過，其實體無法使用。如果裝置已被移除，請從 Home Assistant 中刪除。否則請檢查裝置與 Modbus/TCP 連線，然後重新載入中樞。"
+    },
     "setup_timed_out": {
       "title": "設定逾時",
       "description": "位於 {host} 的中樞未能在 {timeout} 秒內完成設定，當時正在等待裝置 ID {device_id}。請檢查裝置與 Modbus/TCP 連線。若裝置已移除或其 ID 已變更，請在中樞設定中更新逆變器裝置 ID 清單。Home Assistant 記錄會顯示設定當時在等待哪個步驟。"

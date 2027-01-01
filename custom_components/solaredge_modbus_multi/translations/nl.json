@@ -191,6 +191,10 @@
       "title": "Ongeldige omvormer-apparaat-ID",
       "description": "Omvormer-apparaat-ID {device_id} op {host} reageert niet of is geen geldige SolarEdge-omvormer. Deze is overgeslagen. Als het apparaat is vervangen of de ID is gewijzigd, werk dan de lijst met omvormer-apparaat-ID's bij in de hub-configuratie. Controleer anders het apparaat en de Modbus/TCP-verbinding."
     },
+    "device_missing": {
+      "title": "Apparaat niet gevonden",
+      "description": "{device} op {host} was eerder ingesteld, maar werd niet gevonden bij het starten van de hub. Het is overgeslagen en de entiteiten zijn niet beschikbaar. Als het apparaat is verwijderd, verwijder het dan uit Home Assistant. Controleer anders het apparaat en de Modbus/TCP-verbinding en laad de hub daarna opnieuw."
+    },
     "setup_timed_out": {
       "title": "Time-out bij installatie",
       "description": "De installatie van de hub op {host} is niet binnen {timeout} seconden voltooid. Deze wachtte op apparaat-ID {device_id}. Controleer het apparaat en de Modbus/TCP-verbinding. Als het apparaat is verwijderd of de ID is gewijzigd, werk dan de lijst met omvormer-apparaat-ID's bij in de hub-configuratie. Het Home Assistant-logboek toont op welke stap de installatie wachtte."

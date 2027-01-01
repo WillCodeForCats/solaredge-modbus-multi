@@ -14,7 +14,7 @@ from awesomeversion.exceptions import (
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers import device_registry as dr, issue_registry as ir
 from homeassistant.helpers.device_registry import ChildDeviceInfo
 from homeassistant.helpers.entity import DeviceInfo
 from modbus_connection.exceptions import (
@@ -98,6 +98,14 @@ class DataUpdateTimedOut(SolarEdgeException):
 
 class DeviceInvalid(SolarEdgeException):
     """Raised when a device is not usable or invalid."""
+
+
+class DeviceNotResponding(SolarEdgeException):
+    """Raised when a device did not respond while being detected.
+
+    Unlike DeviceInvalid, this does not mean the device is absent: an empty
+    slot and a busy inverter can both fail to respond.
+    """
 
 
 async def async_update_with_retry(component) -> None:
@@ -458,6 +466,11 @@ class SolarEdgeModbusMultiHub:
 
                         new_meter.via_device = new_inverter.uid_base
                         self.meters.append(new_meter)
+                        ir.async_delete_issue(
+                            self._hass,
+                            DOMAIN,
+                            self._device_missing_issue(new_meter.uid_base),
+                        )
                         _LOGGER.debug("Found I%sM%s", inverter_unit_id, meter_id)
 
                     except (  # noqa: PERF203
@@ -467,8 +480,12 @@ class SolarEdgeModbusMultiHub:
                     ) as e:
                         raise HubInitFailed(f"{e}") from e
 
-                    except DeviceInvalid as e:
-                        _LOGGER.debug("I%sM%s: %s", inverter_unit_id, meter_id, e)
+                    except (DeviceNotResponding, DeviceInvalid) as e:
+                        self._device_not_detected(
+                            new_meter.uid_base,
+                            f"Meter I{inverter_unit_id}M{meter_id}",
+                            e,
+                        )
 
             if self._detect_batteries:
                 # SolarEdge proprietary battery block for up to three batteries.
@@ -501,6 +518,11 @@ class SolarEdgeModbusMultiHub:
 
                         new_battery.via_device = new_inverter.uid_base
                         self.batteries.append(new_battery)
+                        ir.async_delete_issue(
+                            self._hass,
+                            DOMAIN,
+                            self._device_missing_issue(new_battery.uid_base),
+                        )
                         _LOGGER.debug("Found I%sB%s", inverter_unit_id, battery_id)
 
                     except (  # noqa: PERF203
@@ -510,8 +532,12 @@ class SolarEdgeModbusMultiHub:
                     ) as e:
                         raise HubInitFailed(f"{e}") from e
 
-                    except DeviceInvalid as e:
-                        _LOGGER.debug("I%sB%s: %s", inverter_unit_id, battery_id, e)
+                    except (DeviceNotResponding, DeviceInvalid) as e:
+                        self._device_not_detected(
+                            new_battery.uid_base,
+                            f"Battery I{inverter_unit_id}B{battery_id}",
+                            e,
+                        )
 
             # DER Storage Capacity (SunSpec model 713). Independent of battery
             # detection: it is read from the SunSpec chain and reported on the
@@ -571,6 +597,50 @@ class SolarEdgeModbusMultiHub:
             raise HubInitFailed(f"Invalid device: {e}") from e
 
         self.initalized = True
+
+    def _registered_device(self, uid_base: str) -> dr.DeviceEntry | None:
+        """Return this config entry's device for uid_base, if there is one.
+
+        Used to tell a known meter or battery that was not found during
+        detection (raise an issue) from an empty slot (skip it).
+        """
+        return dr.async_get(self._hass).async_get_device_by_identifier(
+            (DOMAIN, uid_base), self._entry_id
+        )
+
+    def _device_not_detected(
+        self, uid_base: str, label: str, err: SolarEdgeException
+    ) -> None:
+        """Handle a meter or battery slot that was not detected.
+
+        Setup always continues. A device this entry had before gets a
+        repair issue rather than disappearing.
+        """
+        issue_id = self._device_missing_issue(uid_base)
+
+        if (device := self._registered_device(uid_base)) is not None:
+            _LOGGER.warning("%s was detected before but not found: %s", label, err)
+            ir.async_create_issue(
+                self._hass,
+                DOMAIN,
+                issue_id,
+                is_fixable=False,
+                severity=ir.IssueSeverity.WARNING,
+                translation_key="device_missing",
+                translation_placeholders={
+                    "device": device.name_by_user or device.name or label,
+                    "host": self.hub_host,
+                },
+                data={"entry_id": self._entry_id},
+            )
+            return
+
+        ir.async_delete_issue(self._hass, DOMAIN, issue_id)
+
+        if isinstance(err, DeviceNotResponding):
+            _LOGGER.warning("%s not detected, no response: %s", label, err)
+        else:
+            _LOGGER.debug("%s: %s", label, err)
 
     async def async_refresh_modbus_data(self) -> bool:
         """Refresh modbus data from inverters."""
@@ -742,6 +812,9 @@ class SolarEdgeModbusMultiHub:
 
     def _setup_inverter_id_failed_issue(self, unit_id: int) -> str:
         return f"setup_inverter_id_failed_{self._entry_id}_{unit_id}"
+
+    def _device_missing_issue(self, uid_base: str) -> str:
+        return f"device_missing_{self._entry_id}_{uid_base}"
 
     def _setup_timed_out_issue(self) -> str:
         return f"setup_timed_out_{self._entry_id}"
@@ -1867,6 +1940,12 @@ class SolarEdgeMeter:
         self.mmppt_common = self.hub.mmppt_common[self.inverter_unit_id]
         self._via_device = None
 
+        # Set before init_device() so the hub can look up a meter that
+        # did not respond in the device registry.
+        inverter_model = self.inverter_common.C_Model
+        inerter_serial = self.inverter_common.C_SerialNumber
+        self.uid_base = f"{inverter_model}_{inerter_serial}_M{self.meter_id}"
+
         try:
             self.start_address = METER_REG_BASE[self.meter_id]
         except KeyError as err:
@@ -1917,7 +1996,7 @@ class SolarEdgeMeter:
                 )
 
         except (ModbusConnectionError, ModbusProtocolError, ModbusTimeoutError) as e:
-            raise DeviceInvalid(
+            raise DeviceNotResponding(
                 f"Error reading MeterInfo(for_unit({self.inverter_unit_id}),base_offset={self.base_offset}): {e}"
             ) from e
 
@@ -1935,10 +2014,6 @@ class SolarEdgeMeter:
         self.name = (
             f"{self.hub.hub_id.capitalize()} I{self.inverter_unit_id} M{self.meter_id}"
         )
-
-        inverter_model = self.inverter_common.C_Model
-        inerter_serial = self.inverter_common.C_SerialNumber
-        self.uid_base = f"{inverter_model}_{inerter_serial}_M{self.meter_id}"
 
     async def read_modbus_data(self) -> None:
         """Read modbus data."""
@@ -2025,6 +2100,12 @@ class SolarEdgeBattery:
         self.inverter_common = self.hub.inverter_common[self.inverter_unit_id]
         self._via_device = None
 
+        # Set before init_device() so the hub can look up a battery that
+        # did not respond in the device registry.
+        inverter_model = self.inverter_common.C_Model
+        inerter_serial = self.inverter_common.C_SerialNumber
+        self.uid_base = f"{inverter_model}_{inerter_serial}_B{self.battery_id}"
+
         try:
             self.base_offset = BATTERY_REG_BASE[self.battery_id] - BATTERY_REG_BASE[1]
         except KeyError as err:
@@ -2058,12 +2139,12 @@ class SolarEdgeBattery:
             )
 
         except TimeoutError as err:
-            raise DeviceInvalid(
+            raise DeviceNotResponding(
                 f"Timeout BatteryInfo(for_unit({self.inverter_unit_id}),base_offset={self.base_offset})"
             ) from err
 
         except (ModbusConnectionError, ModbusProtocolError, ModbusTimeoutError) as e:
-            raise DeviceInvalid(
+            raise DeviceNotResponding(
                 f"Error reading BatteryInfo(for_unit({self.inverter_unit_id}),base_offset={self.base_offset}): {e}"
             ) from e
 
@@ -2088,10 +2169,6 @@ class SolarEdgeBattery:
             f"{self.hub.hub_id.capitalize()} "
             f"I{self.inverter_unit_id} B{self.battery_id}"
         )
-
-        inverter_model = self.inverter_common.C_Model
-        inerter_serial = self.inverter_common.C_SerialNumber
-        self.uid_base = f"{inverter_model}_{inerter_serial}_B{self.battery_id}"
 
     async def read_modbus_data(self) -> None:
         """Read modbus data."""
