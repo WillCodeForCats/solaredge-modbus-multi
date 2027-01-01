@@ -240,6 +240,10 @@
     "deprecated_keep_modbus_open": {
       "title": "Optie 'Houd Modbus-verbinding open' vervangen",
       "description": "De optie \"Houd Modbus-verbinding open\" is in de configuratie van deze integratie vervangen door \"Verbinding sluiten na oproep\". Bekijk de nieuwe optie als je hetzelfde gedrag nodig hebt."
+    },
+    "demand_polling_too_slow": {
+      "title": "Oproepen te traag voor Grid Demand ({meter})",
+      "description": "Grid Demand voor {meter} kan niet worden gemeten, omdat de oproepfrequentie {polling} seconden is. Deze moet korter zijn dan {limit} seconden voor een interval van {interval} minuten.\n\nVerlaag \"Oproepfrequentie\" in de configuratie van deze integratie, of stel een langer Interval in op het apparaat Grid Demand. Als je Grid Demand niet gebruikt, schakel het apparaat dan uit."
     }
   }
 }

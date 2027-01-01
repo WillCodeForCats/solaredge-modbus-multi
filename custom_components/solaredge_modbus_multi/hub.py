@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import datetime
 import logging
 import time
 
@@ -67,7 +68,13 @@ from .const import (
     RetrySettings,
     SunSpecNotImpl,
 )
-from .helpers import default_virtual_system, float_to_hex, scale_sunspec_int16
+from .demand import DemandTracker
+from .helpers import (
+    default_virtual_system,
+    float_to_hex,
+    scale_sunspec_acc32,
+    scale_sunspec_int16,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1863,6 +1870,8 @@ class SolarEdgeMeter:
         self.hub = hub
         self.meter_id = meter_id
         self.has_parent = True
+        self.device_registry_id: str | None = None
+        self.demand = DemandTracker()
         self.inverter_common = self.hub.inverter_common[self.inverter_unit_id]
         self.mmppt_common = self.hub.mmppt_common[self.inverter_unit_id]
         self._via_device = None
@@ -2009,6 +2018,40 @@ class SolarEdgeMeter:
             return MeterRole(option)
         except ValueError:
             return MeterRole.UNKNOWN
+
+    @property
+    def demand_device_info(self) -> ChildDeviceInfo:
+        """Return the device info of the Grid Demand child."""
+        return ChildDeviceInfo(
+            identifiers={(DOMAIN, f"{self.uid_base}_demand")},
+            name="Grid Demand",
+            parent_device_id=self.device_registry_id,
+        )
+
+    @property
+    def has_demand(self) -> bool:
+        """Return True if this meter measures the grid, so it has grid demand."""
+        return self.meter_role == MeterRole.EXPORT_IMPORT
+
+    @property
+    def grid_energy(self) -> tuple[float, float] | None:
+        """Return the total (imported, exported) energy in Wh.
+
+        None if a value is invalid. Imported energy of 0 is invalid, but a site
+        that never exports has a valid exported energy of 0.
+        """
+        data = self.meter_data
+        imported = scale_sunspec_acc32(data.AC_Energy_WH_Imported, data.AC_Energy_WH_SF)
+        exported = scale_sunspec_acc32(data.AC_Energy_WH_Exported, data.AC_Energy_WH_SF)
+        if not imported or exported is None:
+            return None
+        return imported, exported
+
+    def update_demand(self, time: datetime) -> None:
+        """Add the current grid energy, read at time, to the demand tracker."""
+        if (energy := self.grid_energy) is not None:
+            # uid_base stays the same when a meter is replaced
+            self.demand.update(time, energy, self.serial)
 
 
 class SolarEdgeBattery:

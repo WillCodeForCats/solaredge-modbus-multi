@@ -271,10 +271,17 @@ def _inverter(*identifiers):
     return inverter
 
 
+def _meter(*identifiers):
+    meter = _device(*identifiers)
+    meter.has_demand = True
+    meter.demand_device_info = {"identifiers": {(DOMAIN, "inverter_1_meter_1_demand")}}
+    return meter
+
+
 def _removal_hass(hass, entry_id="entry1"):
     hub = SimpleNamespace(
         inverters=[_inverter((DOMAIN, "inverter_1"), ("other", "inverter_1"))],
-        meters=[_device((DOMAIN, "inverter_1_meter_1"))],
+        meters=[_meter((DOMAIN, "inverter_1_meter_1"))],
         batteries=[_device((DOMAIN, "inverter_1_battery_1"))],
         option_virtual_system=False,
     )
@@ -283,7 +290,13 @@ def _removal_hass(hass, entry_id="entry1"):
 
 @pytest.mark.parametrize(
     "in_use",
-    ["inverter_1", "inverter_1_edpc", "inverter_1_meter_1", "inverter_1_battery_1"],
+    [
+        "inverter_1",
+        "inverter_1_edpc",
+        "inverter_1_meter_1",
+        "inverter_1_meter_1_demand",
+        "inverter_1_battery_1",
+    ],
 )
 async def test_remove_device_refused_when_device_is_in_use(hass, in_use):
     """Test remove device refused when device is in use."""

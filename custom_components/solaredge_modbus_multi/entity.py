@@ -9,6 +9,8 @@ from homeassistant.const import ATTR_DEVICE_ID
 from homeassistant.core import Context, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import ChildDeviceInfo
+from homeassistant.helpers.entity import EntityCategory
+from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import ATTR_ERROR_ENTITY_ID, DOMAIN
@@ -50,6 +52,35 @@ class SolarEdgeEnhancedPowerControlEntity(SolarEdgeEntity):
     def device_info(self) -> ChildDeviceInfo:
         """Return the child device info."""
         return self._platform.enhanced_power_control_device_info
+
+
+class SolarEdgeDemandEntity(SolarEdgeEntity):
+    """Entity of the meter's Grid Demand child device."""
+
+    @property
+    def device_info(self) -> ChildDeviceInfo:
+        """Return the child device info."""
+        return self._platform.demand_device_info
+
+
+class SolarEdgeDemandSettingEntity(SolarEdgeDemandEntity, RestoreEntity):
+    """Entity that sets how grid demand is calculated."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+    _entity_domain: str
+
+    @property
+    def available(self) -> bool:
+        """Return True, a setting stored as unavailable could not be restored."""
+        return True
+
+    def is_disabled(self, ent_reg: er.EntityRegistry) -> bool:
+        """Return True if this entity is disabled in the entity registry."""
+        entity_id = ent_reg.async_get_entity_id(
+            self._entity_domain, DOMAIN, self.unique_id
+        )
+        reg_entry = ent_reg.async_get(entity_id) if entity_id else None
+        return reg_entry is not None and reg_entry.disabled
 
 
 class SolarEdgeCauseEntity(SolarEdgeEntity):

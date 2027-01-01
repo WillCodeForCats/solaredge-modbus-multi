@@ -240,6 +240,10 @@
     "deprecated_keep_modbus_open": {
       "title": "Opzione \"Mantieni aperta la connessione Modbus\" sostituita",
       "description": "L'opzione \"Mantieni aperta la connessione Modbus\" è stata sostituita da \"Chiudi la connessione dopo il polling\" nella configurazione di questa integrazione. Controlla la nuova opzione se hai bisogno dello stesso comportamento."
+    },
+    "demand_polling_too_slow": {
+      "title": "Polling troppo lento per Grid Demand ({meter})",
+      "description": "Grid Demand per {meter} non può essere misurato, perché la frequenza di polling è di {polling} secondi. Deve essere inferiore a {limit} secondi per un intervallo di {interval} minuti.\n\nRiduci \"Frequenza di polling\" nella configurazione di questa integrazione oppure imposta un Interval più lungo sul dispositivo Grid Demand. Se non usi Grid Demand, disabilita il suo dispositivo."
     }
   }
 }

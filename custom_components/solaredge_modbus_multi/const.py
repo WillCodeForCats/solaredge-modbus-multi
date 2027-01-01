@@ -174,6 +174,13 @@ class MeterScope(StrEnum):
     SITE = "site"
 
 
+class DemandMode(StrEnum):
+    """How grid demand is measured, set by the user."""
+
+    IMPORT = "import"
+    NET = "net"
+
+
 class SunSpecAccum(IntEnum):
     """Sun spec accum."""
 
@@ -472,6 +479,28 @@ PRODUCTION_METER_SCOPE = {
     MeterScope.INVERTER: "Inverter Only",
     MeterScope.SITE: "Whole Site",
 }
+
+DEMAND_MODE = {
+    DemandMode.IMPORT: "Import Only",
+    DemandMode.NET: "Import Minus Export",
+}
+
+
+class DemandIntervalLimit(IntEnum):
+    """Grid demand interval in minutes. Any length that divides a day is valid."""
+
+    DEFAULT = 15
+    MIN = 5
+    MAX = 1440
+
+
+class DemandBillingDayLimit(IntEnum):
+    """Day of the month a billing period starts. Every month has a day 28."""
+
+    DEFAULT = 1
+    MIN = 1
+    MAX = 28
+
 
 VENDOR4_STATUS: dict[int, dict[int, str]] = {
     0x0: {0x0: "No Error"},

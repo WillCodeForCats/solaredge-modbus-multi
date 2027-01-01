@@ -21,6 +21,7 @@ from .const import (
     SunSpecNotImpl,
 )
 from .coordinator import SolarEdgeConfigEntry
+from .demand_select import async_demand_select_entities
 from .entity import SolarEdgeEnhancedPowerControlEntity, SolarEdgeEntity
 from .virtual_select import async_virtual_system_select_entities
 
@@ -71,6 +72,8 @@ async def async_setup_entry(
         entities.extend(
             async_virtual_system_select_entities(hass, hub, config_entry, coordinator)
         )
+
+    entities.extend(async_demand_select_entities(hass, hub, config_entry, coordinator))
 
     if entities:
         async_add_entities(entities)

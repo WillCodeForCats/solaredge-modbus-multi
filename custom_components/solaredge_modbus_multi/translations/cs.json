@@ -240,6 +240,10 @@
     "deprecated_keep_modbus_open": {
       "title": "Možnost „Udržovat připojení Modbus otevřené“ byla nahrazena",
       "description": "Možnost „Udržovat připojení Modbus otevřené“ byla v konfiguraci této integrace nahrazena možností „Zavřít připojení po dotazování“. Pokud potřebujete stejné chování, zkontrolujte novou možnost."
+    },
+    "demand_polling_too_slow": {
+      "title": "Dotazování je příliš pomalé pro Grid Demand ({meter})",
+      "description": "Grid Demand pro {meter} nelze měřit, protože frekvence dotazování je {polling} sekund. Pro interval {interval} minut musí být kratší než {limit} sekund.\n\nSnižte hodnotu „Frekvence dotazování“ v konfiguraci této integrace nebo nastavte delší Interval na zařízení Grid Demand. Pokud Grid Demand nepoužíváte, zakažte jeho zařízení."
     }
   }
 }

@@ -152,6 +152,7 @@ async def test_setup_entry_entities_per_inverter(extras, storage, site_limit, ex
     """Entities per inverter follow the extras, storage, and site limit options."""
     hub = SimpleNamespace(
         inverters=[_platform(uid_base="a"), _platform(uid_base="b")],
+        meters=[],
         option_detect_extras=extras,
         option_storage_control=storage,
         option_site_limit_control=site_limit,

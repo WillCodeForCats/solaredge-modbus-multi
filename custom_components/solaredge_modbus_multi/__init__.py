@@ -215,32 +215,34 @@ def _async_remove_legacy_der_devices(
 
 
 @callback
-def _async_register_inverter_devices(
+def _async_register_parent_devices(
     hass: HomeAssistant, entry: SolarEdgeConfigEntry, hub: SolarEdgeModbusMultiHub
 ) -> None:
-    """Register each inverter device and keep its device registry id.
+    """Register each device that has child devices and keep its registry id.
 
     A child device refers to its parent by device id, and the parent must already
     be registered, so this runs before the platforms add any entities.
     """
     device_registry = dr.async_get(hass)
-    for inverter in hub.inverters:
+    parents = [(f"I{i.inverter_unit_id}", i) for i in hub.inverters]
+    parents.extend(
+        (f"I{m.inverter_unit_id}M{m.meter_id}", m) for m in hub.meters if m.has_demand
+    )
+    for name, parent in parents:
         try:
             if hasattr(device_registry, "async_get_or_create_from_info"):
                 # HA 2026.11 and later
                 device = device_registry.async_get_or_create_from_info(
-                    config_entry_id=entry.entry_id, device_info=inverter.device_info
+                    config_entry_id=entry.entry_id, device_info=parent.device_info
                 )
             else:
                 device = device_registry.async_get_or_create(
-                    config_entry_id=entry.entry_id, **inverter.device_info
+                    config_entry_id=entry.entry_id, **parent.device_info
                 )
         except HomeAssistantError as e:
-            # Inverters are mandatory, so do not continue without one.
-            raise ConfigEntryError(
-                f"I{inverter.inverter_unit_id}: could not register device: {e}"
-            ) from e
-        inverter.device_registry_id = device.id
+            # The child devices need their parent, so do not continue without it.
+            raise ConfigEntryError(f"{name}: could not register device: {e}") from e
+        parent.device_registry_id = device.id
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: SolarEdgeConfigEntry) -> bool:
@@ -298,7 +300,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SolarEdgeConfigEntry) ->
 
     _async_migrate_legacy_der_entities(hass, solaredge_hub)
 
-    _async_register_inverter_devices(hass, entry, solaredge_hub)
+    _async_register_parent_devices(hass, entry, solaredge_hub)
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
@@ -340,6 +342,12 @@ async def async_remove_config_entry_device(
             if dev_id[0] == DOMAIN
         }
         known_devices.extend(meter_device_ids)
+        if meter.has_demand:
+            known_devices.extend(
+                dev_id[1]
+                for dev_id in meter.demand_device_info["identifiers"]
+                if dev_id[0] == DOMAIN
+            )
 
     for battery in solaredge_hub.batteries:
         battery_device_ids = {

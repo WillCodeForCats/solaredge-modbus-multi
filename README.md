@@ -34,6 +34,7 @@ any modbus data available for it, or it hasn't been discovered yet in modbus cap
 - Shows the cause of faults and status changes in the Home Assistant activity log.
 - User friendly: Config Flow, Options, Repair Issues, and Reconfiguration.
 - Virtual System device with whole-site power flows calculated across all inverters, on by default for leader/follower systems.
+- Grid demand and peak demand for Export+Import meters, with a configurable interval and billing day.
 
 ### Virtual System Device
 
@@ -62,6 +63,24 @@ Limitations:
 - If two inverters are set up with the same physical meter, that meter is counted twice.
 
 Virtual System is a new feature: please open an issue if you have suggestions for virtual sensors that can replace a template.
+
+### Grid Demand
+
+Some utilities charge for peak demand, which is the most energy used in any one interval, such as 15 minutes. Each
+Export+Import meter has a Grid Demand device that calculates it from the meter's energy counters, with sensors for the
+last interval, today's peak, and the billing period's peak. The interval length, billing day, and whether exported energy
+is subtracted can be set to match your utility.
+
+A Consumption meter can't be used, because it measures the home's total load, including what solar and batteries supply,
+and not what comes from the grid.
+
+The polling frequency must be shorter than 10% of the interval, which is 90 seconds for 15 minutes. If it isn't, demand
+can't be measured and a repair issue is shown.
+
+If you don't want Grid Demand, open its device page and select **Disable device** from the menu. This also clears the repair
+issue. The device can't be deleted while its meter is in use, but it can be enabled again at any time.
+
+See [Grid Demand Tracking](https://github.com/WillCodeForCats/solaredge-modbus-multi/wiki/Grid-Demand-Tracking) in the wiki for details.
 
 <!-- ha-marketplace:exclude-start -->
 
