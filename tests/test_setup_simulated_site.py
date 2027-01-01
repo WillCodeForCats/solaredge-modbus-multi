@@ -419,7 +419,7 @@ async def test_slow_polling_issue_follows_the_demand_device(hass, connection):
     )
     assert issues.async_get_issue(*issue)
 
-    device_registry.async_update_device(
+    device_registry.async_update_child_device(
         device.id, disabled_by=dr.DeviceEntryDisabler.USER
     )
     await hass.async_block_till_done()
@@ -429,7 +429,7 @@ async def test_slow_polling_issue_follows_the_demand_device(hass, connection):
     await hass.async_block_till_done()
     assert issues.async_get_issue(*issue) is None
 
-    device_registry.async_update_device(device.id, disabled_by=None)
+    device_registry.async_update_child_device(device.id, disabled_by=None)
     await hass.async_block_till_done()
     await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
