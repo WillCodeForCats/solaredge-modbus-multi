@@ -84,12 +84,16 @@
       "invalid_range_format": "A entrada parece um intervalo, mas só é permitido um '-' por intervalo.",
       "invalid_range_lte": "O ID inicial de um intervalo deve ser menor ou igual ao ID final.",
       "empty_device_id": "A lista de IDs contém um valor vazio ou indefinido.",
-      "scan_failed": "Não foi possível procurar inversores. Verifique a sua ligação e tente novamente."
+      "cannot_connect": "Não foi possível ligar a {host}:{port}.",
+      "other_devices": "Estes IDs de dispositivo responderam, mas não são inversores SolarEdge: {device_ids}",
+      "no_response": "Sem resposta destes IDs de dispositivo: {device_ids}"
     },
     "abort": {
       "already_configured": "O host e a porta já estão configurados noutro hub.",
       "cannot_connect": "Não foi possível ligar ao dispositivo detetado.",
-      "reconfigure_successful": "A reconfiguração foi concluída com êxito"
+      "reconfigure_successful": "A reconfiguração foi concluída com êxito",
+      "scan_failed": "Não foi possível procurar inversores. Verifique a sua ligação e tente novamente.",
+      "no_inverters_found": "Não foram encontrados inversores SolarEdge em {host}:{port}."
     },
     "progress": {
       "scanning_for_inverters": "A procurar inversores SolarEdge..."

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import ipaddress
+import logging
 import re
 from typing import Any
 
@@ -16,7 +17,6 @@ from homeassistant.config_entries import (
 )
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT, CONF_SCAN_INTERVAL
 from homeassistant.core import callback
-from homeassistant.data_entry_flow import AbortFlow
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.selector import (
     BooleanSelector,
@@ -45,6 +45,8 @@ from .const import (
 from .helpers import default_virtual_system, device_list_from_string, host_valid
 from .scanner import ScannerConnectionError, SolarEdgeDeviceScanner
 
+_LOGGER = logging.getLogger(__name__)
+
 # NumberSelector returns a float, but these values are stored as integers. There
 # is no min or max because the flow steps check the range, which gives the user a
 # translated error.
@@ -52,14 +54,6 @@ INTEGER_SELECTOR = vol.All(
     NumberSelector(NumberSelectorConfig(mode=NumberSelectorMode.BOX)),
     vol.Coerce(int),
 )
-
-
-class ScanOtherDeviceError(HomeAssistantError):
-    """Device IDs that responded but aren't SolarEdge inverters."""
-
-
-class ScanNoResponseError(HomeAssistantError):
-    """Device IDs that didn't respond or timed out."""
 
 
 def generate_config_schema(step_id: str, user_input: dict[str, Any]) -> vol.Schema:
@@ -356,33 +350,39 @@ class SolaredgeModbusMultiConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Complete the scan and create the config entry."""
 
-        try:
-            if isinstance(self._scan_task_result, Exception):
-                raise self._scan_task_result  # noqa: TRY301
+        host = self._scan_user_input[CONF_HOST]
+        port = self._scan_user_input[CONF_PORT]
 
-            if not self._scan_task_result:
-                raise HomeAssistantError(  # noqa: TRY301
-                    "No SolarEdge devices were detected at "
-                    f"{self._scan_user_input[CONF_HOST]}:{self._scan_user_input[CONF_PORT]}"
-                )
+        if isinstance(self._scan_task_result, Exception):
+            _LOGGER.error(
+                "Scan for inverters at %s:%s failed: %s",
+                host,
+                port,
+                self._scan_task_result,
+            )
+            return self.async_abort(reason="scan_failed")
 
-            self._scan_user_input[ConfName.DEVICE_LIST] = self._scan_task_result
+        if not self._scan_task_result:
+            return self.async_abort(
+                reason="no_inverters_found",
+                description_placeholders={"host": host, "port": str(port)},
+            )
 
-            self._pending_entry = {
-                "title": self._scan_user_input[CONF_NAME],
-                "data": self._scan_user_input,
-            }
+        self._scan_user_input[ConfName.DEVICE_LIST] = self._scan_task_result
 
-            return await self.async_step_features_info()
+        self._pending_entry = {
+            "title": self._scan_user_input[CONF_NAME],
+            "data": self._scan_user_input,
+        }
 
-        except Exception as e:
-            raise AbortFlow(f"Scan failed: {e}") from e
+        return await self.async_step_features_info()
 
     async def async_step_manual(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Handle the manual config flow step."""
         errors = {}
+        placeholders: dict[str, str] = {}
 
         if user_input is not None:
             user_input[CONF_HOST] = user_input[CONF_HOST].lower()
@@ -438,34 +438,37 @@ class SolaredgeModbusMultiConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
                     scan_return = await scanner.check_list(device_list)
 
-                    if scan_return["other_devices"]:
-                        raise ScanOtherDeviceError(  # noqa: TRY301
-                            f"Invalid devices found at ID(s): {scan_return['other_devices']}"
-                        )
+                except ScannerConnectionError as e:
+                    _LOGGER.debug("Device ID check failed: %s", e)
+                    errors[CONF_HOST] = "cannot_connect"
+                    placeholders = {
+                        "host": user_input[CONF_HOST],
+                        "port": str(user_input[CONF_PORT]),
+                    }
 
-                    if scan_return["no_response"]:
-                        raise ScanNoResponseError(  # noqa: TRY301
-                            f"No response from ID(s): {scan_return['no_response']}"
-                        )
-
-                    if not scan_return["inverters"]:
-                        raise HomeAssistantError(  # noqa: TRY301
-                            "No inverter devices found in ID list."
-                        )
-
-                    inverter_count = len(scan_return["inverters"])
-                    user_input[ConfName.DEVICE_LIST] = scan_return["inverters"]
-
-                except (ScanOtherDeviceError, ScanNoResponseError) as e:
+                except HomeAssistantError as e:
                     errors[ConfName.DEVICE_LIST] = f"{e}"
 
-                except (ScannerConnectionError, HomeAssistantError) as e:
-                    errors[CONF_HOST] = f"{e}"
-
                 else:
-                    if not 1 <= inverter_count <= 32:
+                    if scan_return["other_devices"]:
+                        errors[ConfName.DEVICE_LIST] = "other_devices"
+                        placeholders = {
+                            "device_ids": ", ".join(
+                                map(str, scan_return["other_devices"])
+                            )
+                        }
+                    elif scan_return["no_response"]:
+                        errors[ConfName.DEVICE_LIST] = "no_response"
+                        placeholders = {
+                            "device_ids": ", ".join(
+                                map(str, scan_return["no_response"])
+                            )
+                        }
+                    elif not 1 <= len(scan_return["inverters"]) <= 32:
                         errors[ConfName.DEVICE_LIST] = "invalid_inverter_count"
                     else:
+                        user_input[ConfName.DEVICE_LIST] = scan_return["inverters"]
+
                         new_unique_id = (
                             f"{user_input[CONF_HOST]}:{user_input[CONF_PORT]}"
                         )
@@ -518,6 +521,7 @@ class SolaredgeModbusMultiConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 },
             ),
             errors=errors,
+            description_placeholders=placeholders,
         )
 
     async def async_step_features_info(

@@ -84,12 +84,16 @@
       "invalid_range_format": "Entry looks like a range but only one '-' per range is allowed.",
       "invalid_range_lte": "Starting ID in a range must be less than or equal to the end ID.",
       "empty_device_id": "The ID list contains an empty or undefined value.",
-      "scan_failed": "Failed to scan for inverters. Please check your connection and try again."
+      "cannot_connect": "Could not connect to {host}:{port}.",
+      "other_devices": "These Device IDs responded but are not SolarEdge inverters: {device_ids}",
+      "no_response": "No response from these Device IDs: {device_ids}"
     },
     "abort": {
       "already_configured": "Host and port is already configured in another hub.",
       "cannot_connect": "Could not connect to the discovered device.",
-      "reconfigure_successful": "Re-configuration was successful"
+      "reconfigure_successful": "Re-configuration was successful",
+      "scan_failed": "Failed to scan for inverters. Please check your connection and try again.",
+      "no_inverters_found": "No SolarEdge inverters were found at {host}:{port}."
     },
     "progress": {
       "scanning_for_inverters": "Scanning for SolarEdge inverters..."
