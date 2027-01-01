@@ -145,12 +145,13 @@ class DemandTracker:
             self._restart(source)
 
         if self._last_energy is not None:
-            if energy[1] == 0 and self._last_energy[1] > 0:
-                return  # 0 is also the not accumulated value, so not a reading
-            if any(
+            import_reset, export_reset = (
                 new < last * 0.99
                 for new, last in zip(energy, self._last_energy, strict=True)
-            ):
+            )
+            if energy[1] == 0 and self._last_energy[1] > 0 and not import_reset:
+                return  # 0 is also the not accumulated value, so not a reading
+            if import_reset or export_reset:
                 _LOGGER.debug("Demand: meter energy was reset, restarting")
                 self._restart(source)
             else:

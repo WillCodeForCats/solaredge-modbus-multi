@@ -257,6 +257,35 @@ def test_nothing_is_measured_until_interval_is_set():
     assert tracker.as_dict()["last_time"] is None
 
 
+def test_reset_to_zero_export_recovers():
+    """Test a reset is found if nothing was exported since, and the peak is kept."""
+    tracker = _tracker()
+    site = _Site(tracker, _time(11, 59))
+    site.run(_time(12, 16), import_kw=4)
+
+    site.imported = 10.0
+    site.exported = 0.0
+    site.run(_time(12, 30), import_kw=8)
+    assert tracker.demand is None
+    assert _peak(tracker) == pytest.approx(4)
+
+    site.run(_time(12, 45), import_kw=6)
+    assert tracker.demand == pytest.approx(6)
+    assert _peak(tracker) == pytest.approx(6)
+
+
+@pytest.mark.parametrize("imported", [10000, 9999, 10010])
+def test_isolated_zero_export_is_ignored(imported):
+    """Test an export of 0 is not a reading if the import was not reset."""
+    tracker = _tracker()
+    tracker.update(_time(12), (10000, 100), "M1")
+    before = tracker.as_dict()
+
+    tracker.update(_time(12, 0, 10), (imported, 0), "M1")
+
+    assert tracker.as_dict() == before
+
+
 def test_interval_change_clears_peak():
     """Test peaks of different interval lengths are not mixed."""
     tracker = _tracker()
