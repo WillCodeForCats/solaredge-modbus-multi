@@ -259,7 +259,11 @@ class DemandTracker:
         }
 
     def restore(self, data: dict[str, Any]) -> None:
-        """Restore stored values, unless newer ones are already present."""
+        """Restore stored values, unless newer ones are already present.
+
+        Each sensor stores a copy, which is old if the sensor was disabled. The
+        newest readings are used, and the peaks of all copies are merged.
+        """
         try:
             restored = DemandTracker()
             restored._measured_interval = data["interval"]
@@ -280,15 +284,28 @@ class DemandTracker:
             _LOGGER.debug("Demand: ignoring invalid stored data: %r", e)
             return
 
-        if restored._last_time is None or (
-            self._last_time is not None and self._last_time >= restored._last_time
-        ):
+        if restored._last_time is None:
             return
 
+        if self._last_time is not None and self._last_time >= restored._last_time:
+            self._merge_peaks(restored)
+            return
+
+        restored._merge_peaks(self)
         restored.interval = self.interval
         restored.mode = self.mode
         restored.billing_day = self.billing_day
         self.__dict__.update(restored.__dict__)
+
+    def _merge_peaks(self, other: DemandTracker) -> None:
+        """Keep the higher peak of each day and mode, if the interval is the same."""
+        if other._measured_interval != self._measured_interval:
+            return
+        for day, other_peaks in other._peaks.items():
+            peaks = self._peaks.setdefault(day, {})
+            for mode, peak in other_peaks.items():
+                if mode not in peaks or peak[0] > peaks[mode][0]:
+                    peaks[mode] = peak
 
     @staticmethod
     def _parse_time(value: str | None) -> datetime | None:

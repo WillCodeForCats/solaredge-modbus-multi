@@ -304,6 +304,35 @@ def test_restore_does_not_replace_newer_values():
     assert tracker.demand == pytest.approx(4)
 
 
+@pytest.mark.parametrize("newer_first", [True, False])
+@pytest.mark.parametrize(
+    ("old_interval", "expected"),
+    [
+        (15, {"2026-06-08": 9, "2026-06-09": 7, "2026-06-10": 5}),
+        (30, {"2026-06-09": 4, "2026-06-10": 5}),
+    ],
+)
+def test_restore_merges_peaks(newer_first, old_interval, expected):
+    """Test the higher peak of each day is kept, if the interval is the same."""
+    newer = _tracker_with_peaks({"2026-06-09": (4, 4), "2026-06-10": (5, 1)}).as_dict()
+    newer |= {"interval": 15, "last_time": _time(12).isoformat()}
+    older = _tracker_with_peaks({"2026-06-08": (9, 2), "2026-06-09": (7, 3)}).as_dict()
+    older |= {"interval": old_interval, "last_time": _time(12, day=9).isoformat()}
+
+    tracker = _tracker()
+    for stored in (newer, older) if newer_first else (older, newer):
+        tracker.restore(stored)
+
+    days = [date(2026, 6, day) for day in (8, 9, 10)]
+    peaks = {day.isoformat(): tracker.peak(day) for day in days}
+    assert {day: peak[0] for day, peak in peaks.items() if peak} == expected
+    assert tracker.as_dict()["last_time"] == _time(12).isoformat()
+
+    # each mode is compared separately
+    tracker.mode = DemandMode.NET
+    assert tracker.peak(date(2026, 6, 9))[0] == 4
+
+
 @pytest.mark.parametrize("change", [{"start": "bad"}, {"last_energy": [1]}, None])
 def test_restore_ignores_invalid_data(change):
     """Test invalid stored data starts over instead of failing."""
@@ -635,6 +664,40 @@ async def test_sensors_restore_and_report():
     assert not demand.available
     assert demand.native_value == pytest.approx(2, abs=0.05)
     assert demand.extra_restore_state_data.as_dict() == meter.demand.as_dict()
+
+
+@pytest.mark.parametrize("older", [True, False])
+async def test_enabled_sensor_does_not_discard_peaks(older):
+    """Test a sensor that was disabled is added first, and a poll is before the others."""
+    stored = _tracker()
+    site = _Site(stored, _time(11, 59, day=8))
+    site.run(_time(12, 20, day=8), import_kw=6)
+    old_extra = (
+        RestoredExtraData(json.loads(json.dumps(stored.as_dict()))) if older else None
+    )
+    site.time = _time(11, 59)
+    site.run(_time(12, 20), import_kw=3)
+    new_extra = RestoredExtraData(json.loads(json.dumps(stored.as_dict())))
+
+    meter = _meter(imported=50000, exported=30000)
+    meter.demand.interval = 15
+    meter.demand.mode = DemandMode.IMPORT
+    coordinator = _coordinator(_time(13))
+
+    for cls, extra in ((GridDemand, old_extra), (PeakGridDemand, new_extra)):
+        sensor = cls(meter, None, coordinator)
+        sensor.hass = MagicMock()
+        with (
+            patch.object(
+                cls, "async_get_last_extra_data", AsyncMock(return_value=extra)
+            ),
+            patch.object(demand_sensor, "async_track_time_change"),
+        ):
+            await sensor.async_added_to_hass()
+
+    assert meter.demand.peak(date(2026, 6, 8))[0] == pytest.approx(6)
+    assert meter.demand.peak(date(2026, 6, 10))[0] == pytest.approx(3)
+    assert meter.demand.as_dict()["last_time"] == _time(13).isoformat()
 
 
 @pytest.mark.parametrize("success", [True, False])
