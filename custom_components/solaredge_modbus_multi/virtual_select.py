@@ -80,6 +80,11 @@ class ProductionMeterScope(SolarEdgeEntity, SelectEntity, RestoreEntity):
         self._set_scope(scope)
 
     @property
+    def available(self) -> bool:
+        """Return True, a setting stored as unavailable could not be restored."""
+        return True
+
+    @property
     def current_option(self) -> str:
         """Return the current option."""
         return PRODUCTION_METER_SCOPE[
