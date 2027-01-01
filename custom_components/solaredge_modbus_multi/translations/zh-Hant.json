@@ -84,12 +84,16 @@
       "invalid_range_format": "輸入內容看起來像範圍，但每個範圍只允許一個「-」。",
       "invalid_range_lte": "範圍的起始 ID 必須小於或等於結束 ID。",
       "empty_device_id": "ID 清單含有空白或未定義的值。",
-      "scan_failed": "掃描逆變器失敗。請檢查連線後再試一次。"
+      "cannot_connect": "無法連線到 {host}:{port}。",
+      "other_devices": "以下裝置 ID 有回應，但不是 SolarEdge 逆變器：{device_ids}",
+      "no_response": "以下裝置 ID 沒有回應：{device_ids}"
     },
     "abort": {
       "already_configured": "此主機與連接埠已在另一個中樞中設定。",
       "cannot_connect": "無法連線到所發現的裝置。",
-      "reconfigure_successful": "重新設定成功"
+      "reconfigure_successful": "重新設定成功",
+      "scan_failed": "掃描逆變器失敗。請檢查連線後再試一次。",
+      "no_inverters_found": "在 {host}:{port} 找不到 SolarEdge 逆變器。"
     },
     "progress": {
       "scanning_for_inverters": "正在掃描 SolarEdge 逆變器…"
@@ -152,7 +156,8 @@
       "invalid_scan_interval": "有效間隔為 1 到 86400 秒。",
       "invalid_request_timeout": "有效間隔為 1 到 60 秒。",
       "invalid_sleep_interval": "有效間隔為 0 到 60 秒。",
-      "invalid_percent": "有效範圍為 0 到 100 百分比。"
+      "invalid_percent": "有效範圍為 0 到 100 百分比。",
+      "invalid_reset_cycles": "更新週期數必須大於或等於 0。"
     }
   },
   "issues": {

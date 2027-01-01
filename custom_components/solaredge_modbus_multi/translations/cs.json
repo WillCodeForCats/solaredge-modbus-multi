@@ -84,12 +84,16 @@
       "invalid_range_format": "Položka vypadá jako rozsah, ale je povolen pouze jeden znak '-' na rozsah.",
       "invalid_range_lte": "Počáteční ID rozsahu musí být menší nebo rovno koncovému ID.",
       "empty_device_id": "Seznam ID obsahuje prázdnou nebo nedefinovanou hodnotu.",
-      "scan_failed": "Vyhledání střídačů se nezdařilo. Zkontrolujte připojení a zkuste to znovu."
+      "cannot_connect": "Nepodařilo se připojit k {host}:{port}.",
+      "other_devices": "Tato ID zařízení odpověděla, ale nejsou to střídače SolarEdge: {device_ids}",
+      "no_response": "Žádná odpověď od těchto ID zařízení: {device_ids}"
     },
     "abort": {
       "already_configured": "Hostitel a port jsou již nakonfigurovány v jiném hubu.",
       "cannot_connect": "Nepodařilo se připojit k nalezenému zařízení.",
-      "reconfigure_successful": "Rekonfigurace byla úspěšná"
+      "reconfigure_successful": "Rekonfigurace byla úspěšná",
+      "scan_failed": "Vyhledání střídačů se nezdařilo. Zkontrolujte připojení a zkuste to znovu.",
+      "no_inverters_found": "Na {host}:{port} nebyly nalezeny žádné střídače SolarEdge."
     },
     "progress": {
       "scanning_for_inverters": "Vyhledávání střídačů SolarEdge..."
@@ -152,7 +156,8 @@
       "invalid_scan_interval": "Platný interval je 1 až 86400 sekund.",
       "invalid_request_timeout": "Platný interval je 1 až 60 sekund.",
       "invalid_sleep_interval": "Platný interval je 0 až 60 sekund.",
-      "invalid_percent": "Platný rozsah je 0 až 100 procent."
+      "invalid_percent": "Platný rozsah je 0 až 100 procent.",
+      "invalid_reset_cycles": "Počet cyklů aktualizace musí být 0 nebo více."
     }
   },
   "issues": {

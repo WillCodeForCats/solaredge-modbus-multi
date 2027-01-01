@@ -84,12 +84,16 @@
       "invalid_range_format": "L'entrée ressemble à une plage mais un seul « - » par plage est autorisé.",
       "invalid_range_lte": "L’ID de début d’une plage doit être inférieur ou égal à l’ID de fin.",
       "empty_device_id": "La liste d'ID contient une valeur vide ou non définie.",
-      "scan_failed": "Échec du scan des onduleurs. Veuillez vérifier votre connexion et réessayer."
+      "cannot_connect": "Impossible de se connecter à {host}:{port}.",
+      "other_devices": "Ces ID d'appareil ont répondu, mais ne sont pas des onduleurs SolarEdge : {device_ids}",
+      "no_response": "Aucune réponse de ces ID d'appareil : {device_ids}"
     },
     "abort": {
       "already_configured": "L'hôte et le port sont déjà configurés dans un autre hub.",
       "cannot_connect": "Impossible de se connecter à l'appareil découvert.",
-      "reconfigure_successful": "La reconfiguration a réussi"
+      "reconfigure_successful": "La reconfiguration a réussi",
+      "scan_failed": "Échec du scan des onduleurs. Veuillez vérifier votre connexion et réessayer.",
+      "no_inverters_found": "Aucun onduleur SolarEdge n'a été trouvé à l'adresse {host}:{port}."
     },
     "progress": {
       "scanning_for_inverters": "Recherche des onduleurs SolarEdge en cours..."
@@ -152,7 +156,8 @@
       "invalid_scan_interval": "L'intervalle valide est de 1 à 86 400 secondes.",
       "invalid_request_timeout": "L'intervalle valide est de 1 à 60 secondes.",
       "invalid_sleep_interval": "L'intervalle valide est de 0 à 60 secondes.",
-      "invalid_percent": "La plage valide est de 0 à 100 %."
+      "invalid_percent": "La plage valide est de 0 à 100 %.",
+      "invalid_reset_cycles": "Le nombre de cycles de mise à jour doit être supérieur ou égal à 0."
     }
   },
   "issues": {

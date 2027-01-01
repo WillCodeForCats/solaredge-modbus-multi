@@ -84,12 +84,16 @@
       "invalid_range_format": "Posten ligner et interval, men kun ét '-' pr. interval er tilladt.",
       "invalid_range_lte": "Start-ID i et interval skal være mindre end eller lig med slut-ID.",
       "empty_device_id": "ID-listen indeholder en tom eller udefineret værdi.",
-      "scan_failed": "Kunne ikke scanne efter invertere. Kontroller din forbindelse, og prøv igen."
+      "cannot_connect": "Kunne ikke oprette forbindelse til {host}:{port}.",
+      "other_devices": "Disse enheds-ID'er svarede, men er ikke SolarEdge-invertere: {device_ids}",
+      "no_response": "Intet svar fra disse enheds-ID'er: {device_ids}"
     },
     "abort": {
       "already_configured": "Vært og port er allerede konfigureret i en anden hub.",
       "cannot_connect": "Kunne ikke oprette forbindelse til den fundne enhed.",
-      "reconfigure_successful": "Genkonfiguration lykkedes"
+      "reconfigure_successful": "Genkonfiguration lykkedes",
+      "scan_failed": "Kunne ikke scanne efter invertere. Kontroller din forbindelse, og prøv igen.",
+      "no_inverters_found": "Der blev ikke fundet nogen SolarEdge-invertere på {host}:{port}."
     },
     "progress": {
       "scanning_for_inverters": "Søger efter SolarEdge-invertere..."
@@ -152,7 +156,8 @@
       "invalid_scan_interval": "Gyldigt interval er 1 til 86400 sekunder.",
       "invalid_request_timeout": "Gyldigt interval er 1 til 60 sekunder.",
       "invalid_sleep_interval": "Gyldigt interval er 0 til 60 sekunder.",
-      "invalid_percent": "Gyldigt interval er 0 til 100 procent."
+      "invalid_percent": "Gyldigt interval er 0 til 100 procent.",
+      "invalid_reset_cycles": "Antallet af opdateringscyklusser skal være 0 eller derover."
     }
   },
   "issues": {

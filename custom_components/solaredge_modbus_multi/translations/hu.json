@@ -84,12 +84,16 @@
       "invalid_range_format": "A bejegyzés tartománynak tűnik, de tartományonként csak egy '-' engedélyezett.",
       "invalid_range_lte": "A tartomány kezdő azonosítójának kisebbnek vagy egyenlőnek kell lennie, mint a záró azonosító.",
       "empty_device_id": "Az azonosítólista üres vagy nem definiált értéket tartalmaz.",
-      "scan_failed": "Az inverterek keresése sikertelen. Ellenőrizze a kapcsolatot, és próbálja újra."
+      "cannot_connect": "Nem sikerült csatlakozni ehhez: {host}:{port}.",
+      "other_devices": "Ezek az eszközazonosítók válaszoltak, de nem SolarEdge inverterek: {device_ids}",
+      "no_response": "Nem érkezett válasz ezektől az eszközazonosítóktól: {device_ids}"
     },
     "abort": {
       "already_configured": "A gazdagép és a port már konfigurálva van egy másik hubon.",
       "cannot_connect": "Nem sikerült csatlakozni a felfedezett eszközhöz.",
-      "reconfigure_successful": "Az újrakonfigurálás sikeres volt"
+      "reconfigure_successful": "Az újrakonfigurálás sikeres volt",
+      "scan_failed": "Az inverterek keresése sikertelen. Ellenőrizze a kapcsolatot, és próbálja újra.",
+      "no_inverters_found": "Nem található SolarEdge inverter itt: {host}:{port}."
     },
     "progress": {
       "scanning_for_inverters": "SolarEdge inverterek keresése..."
@@ -152,7 +156,8 @@
       "invalid_scan_interval": "Az érvényes intervallum 1 és 86400 másodperc között van.",
       "invalid_request_timeout": "Az érvényes intervallum 1 és 60 másodperc között van.",
       "invalid_sleep_interval": "Az érvényes intervallum 0 és 60 másodperc között van.",
-      "invalid_percent": "Az érvényes tartomány 0 és 100 százalék között van."
+      "invalid_percent": "Az érvényes tartomány 0 és 100 százalék között van.",
+      "invalid_reset_cycles": "A frissítési ciklusok száma nem lehet kisebb 0-nál."
     }
   },
   "issues": {
