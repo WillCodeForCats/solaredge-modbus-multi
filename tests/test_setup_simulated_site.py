@@ -27,7 +27,7 @@ from custom_components.solaredge_modbus_multi.diagnostics import (
     async_get_config_entry_diagnostics,
 )
 
-from .simulated_site import put, simulated_site
+from .simulated_site import METER_INFO, put, simulated_site
 
 ENTRY_DATA = {
     "name": "SolarEdge",
@@ -314,6 +314,39 @@ async def test_enhanced_power_control_child_device(hass, connection):
     parent = device_of("number", f"{inv}_active_power_limit_set")
     assert parent.id == inverter_1.device_registry_id
     assert parent.identifiers == {(DOMAIN, inv)}
+
+
+async def test_production_meter_scope_survives_reload_while_offline(hass, connection):
+    """The virtual system's meter scope is kept if polling fails before a reload."""
+    options = {
+        ConfName.DETECT_METERS: True,
+        ConfName.DETECT_BATTERIES: False,
+        ConfName.VIRTUAL_SYSTEM: True,
+    }
+    with patch.dict(METER_INFO, {"C_Option": "Production"}):
+        entry = await _setup(hass, options)
+        uid = f"{entry.entry_id}_system_production_meter_SE10K-RWS_7E123456_M1"
+        key = f"select:{uid}"
+        await hass.services.async_call(
+            "select",
+            "select_option",
+            {"entity_id": _state(hass, entry, key).entity_id, "option": "Whole Site"},
+            blocking=True,
+        )
+
+        entry.runtime_data.coordinator.async_set_update_error(
+            HomeAssistantError("offline")
+        )
+        await hass.async_block_till_done()
+        ac_power = "SE10K-RWS_7E123456_ac_power"
+        assert _state(hass, entry, ac_power).state == STATE_UNAVAILABLE
+
+        assert await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+
+    assert _state(hass, entry, key).state == "Whole Site"
+    hub = entry.runtime_data.hub
+    assert hub.system.site_production_meters == hub.meters
 
 
 @pytest.mark.parametrize("has_from_info", [True, False])
