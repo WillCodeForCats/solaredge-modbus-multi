@@ -66,31 +66,15 @@ Virtual System is a new feature: please open an issue if you have suggestions fo
 
 ### Grid Demand
 
-Some utilities charge for peak demand, which is the most energy used in any one interval, such as 15 minutes. It is given in
-kW: the kWh used in 15 minutes times 4. It is not the highest momentary power, so a brief spike has little effect. Each
-Export+Import meter has a Grid Demand device that calculates it from the meter's energy counters:
-
-- Last Interval is the demand of the last completed interval.
-- Peak Today is the highest completed interval since midnight. Its attributes have the time of the peak, and
-  yesterday's peak. The last interval of the day completes after midnight, so use yesterday's peak for a full day.
-- Peak This Billing Period is the highest completed interval since the billing period started. Its attributes have
-  the start of the period, the time of the peak, and the last period's peak.
-- Sum of Daily Peaks adds up the peak of each day since the billing period started, including today so far. This method
-  is from the NV Energy tariff (Schedule OD-1-DDP, facilities charge). Its attributes have the start of the period, the
-  number of days counted, and the last period's sum and days. A day that could not be measured is not counted. This
-  sensor is disabled by default. The daily peaks are still stored, so it can be enabled later without losing them.
-- **Billing Day** sets the day of the month the billing period starts, from 1 (default) to 28. It can be changed at any
-  time without losing the peaks. Your utility's billing dates may move by a few days each month.
-- **Interval** sets the length in minutes, 15 by default. Use any length of 5 minutes or more that divides a day evenly,
-  such as 15, 30, or 60. Intervals are aligned to the clock, starting at midnight. Changing the length restarts the peaks.
-- **Measurement** sets how the energy is counted. Import Only (default) ignores export. Import Minus Export subtracts
-  the energy exported during the same interval. Check with your utility for which one applies.
+Some utilities charge for peak demand, which is the most energy used in any one interval, such as 15 minutes. Each
+Export+Import meter has a Grid Demand device that calculates it from the meter's energy counters, with sensors for the
+last interval, today's peak, and the billing period's peak. The interval length, billing day, and whether exported energy
+is subtracted can be set to match your utility.
 
 A Consumption meter can't be used, because it measures the home's total load, including what solar and batteries supply,
 and not what comes from the grid.
 
-An interval that starts or ends during an outage longer than 10% of the interval (90 seconds for 15 minutes) is skipped. The polling
-frequency must also be shorter than that. Your utility uses its own meter, so expect small differences from your bill.
+See [Grid Demand Tracking](https://github.com/WillCodeForCats/solaredge-modbus-multi/wiki/Grid-Demand-Tracking) in the wiki for details.
 
 <!-- ha-marketplace:exclude-start -->
 
