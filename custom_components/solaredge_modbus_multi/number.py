@@ -21,6 +21,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import BatteryLimit, SunSpecNotImpl
 from .coordinator import SolarEdgeConfigEntry
+from .demand_number import async_demand_number_entities
 from .entity import SolarEdgeEnhancedPowerControlEntity, SolarEdgeEntity
 from .helpers import float_to_hex
 
@@ -106,6 +107,8 @@ async def async_setup_entry(
             entities.append(
                 SolarEdgeExternalProductionMax(inverter, config_entry, coordinator)
             )
+
+    entities.extend(async_demand_number_entities(hass, hub, config_entry, coordinator))
 
     if entities:
         async_add_entities(entities)

@@ -64,6 +64,7 @@ from .const import (
     SunSpecNotImpl,
 )
 from .coordinator import SolarEdgeConfigEntry
+from .demand_sensor import async_demand_sensor_entities
 from .entity import (
     SolarEdgeCauseEntity,
     SolarEdgeEnhancedPowerControlEntity,
@@ -320,6 +321,8 @@ async def async_setup_entry(
 
     if hub.option_virtual_system:
         entities.extend(async_virtual_system_entities(hub, config_entry, coordinator))
+
+    entities.extend(async_demand_sensor_entities(hub, config_entry, coordinator))
 
     if entities:
         async_add_entities(entities)
