@@ -75,6 +75,9 @@ Export+Import meter has a Grid Demand device that calculates it from the meter's
   yesterday's peak. The last interval of the day completes after midnight, so use yesterday's peak for a full day.
 - Peak This Billing Period is the highest completed interval since the billing period started. Its attributes have
   the start of the period, the time of the peak, and the last period's peak.
+- Sum of Daily Peaks adds up the peak of each day since the billing period started, including today so far. This method
+  is from the NV Energy tariff (Schedule OD-1-DDP, facilities charge). Its attributes have the start of the period, the
+  number of days counted, and the last period's sum and days. A day that could not be measured is not counted.
 - **Billing Day** sets the day of the month the billing period starts, from 1 (default) to 28. It can be changed at any
   time without losing the peaks. Your utility's billing dates may move by a few days each month.
 - **Interval** sets the length in minutes, 15 by default. Use any length of 5 minutes or more that divides a day evenly,
