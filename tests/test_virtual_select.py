@@ -19,6 +19,7 @@ from custom_components.solaredge_modbus_multi.virtual_select import ProductionMe
 def _meter(role=MeterRole.PRODUCTION, unit_id=1, meter_id=1):
     return SimpleNamespace(
         meter_role=role,
+        has_demand=False,
         inverter_unit_id=unit_id,
         meter_id=meter_id,
         uid_base=f"I{unit_id}M{meter_id}",

@@ -20,7 +20,7 @@ from homeassistant.helpers import (
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.solaredge_modbus_multi import _async_register_inverter_devices
+from custom_components.solaredge_modbus_multi import _async_register_parent_devices
 from custom_components.solaredge_modbus_multi.components import InverterData
 from custom_components.solaredge_modbus_multi.const import DOMAIN, ConfName
 from custom_components.solaredge_modbus_multi.diagnostics import (
@@ -316,6 +316,43 @@ async def test_enhanced_power_control_child_device(hass, connection):
     assert parent.identifiers == {(DOMAIN, inv)}
 
 
+async def test_grid_demand_child_device(hass, connection):
+    """The grid demand entities are on a child device of their meter."""
+    entry = await _setup(hass)
+    device_registry = dr.async_get(hass)
+    entity_registry = er.async_get(hass)
+    meter = entry.runtime_data.hub.meters[0]
+
+    uid = "SE10K-RWS_7E123456_M1"
+    device_ids = set()
+    for platform, unique_id, state in (
+        ("sensor", f"{uid}_grid_demand", "unknown"),
+        ("sensor", f"{uid}_peak_grid_demand_today", "unknown"),
+        ("sensor", f"{uid}_peak_grid_demand_billing_period", "unknown"),
+        ("number", f"{uid}_demand_interval", "15"),
+        ("number", f"{uid}_demand_billing_day", "1"),
+        ("select", f"{uid}_demand_measurement", "Import Only"),
+    ):
+        entity_id = entity_registry.async_get_entity_id(platform, DOMAIN, unique_id)
+        assert hass.states.get(entity_id).state == state, unique_id
+        device_ids.add(entity_registry.async_get(entity_id).device_id)
+
+    assert len(device_ids) == 1
+    child = device_registry.async_get(device_ids.pop())
+    assert child.name == "Grid Demand"
+    assert child.identifiers == {(DOMAIN, f"{uid}_demand")}
+    assert child.parent_device_id == meter.device_registry_id
+
+    parent = device_registry.async_get(meter.device_registry_id)
+    assert parent.identifiers == {(DOMAIN, uid)}
+    assert (
+        parent.via_device_id == entry.runtime_data.hub.inverters[0].device_registry_id
+    )
+
+    # the first poll was measured
+    assert meter.demand.as_dict()["last_energy"] is not None
+
+
 @pytest.mark.parametrize("has_from_info", [True, False])
 def test_register_inverter_devices_keeps_the_device_id(hass, has_from_info):
     """Each inverter keeps its device id, from_info or not (HA 2026.11)."""
@@ -325,12 +362,14 @@ def test_register_inverter_devices_keeps_the_device_id(hass, has_from_info):
     registry = MagicMock(spec=methods)
     for name in methods:
         getattr(registry, name).return_value = SimpleNamespace(id="device-1")
-    inverter = SimpleNamespace(device_info={"identifiers": {(DOMAIN, "inv")}})
+    inverter = SimpleNamespace(
+        inverter_unit_id=1, device_info={"identifiers": {(DOMAIN, "inv")}}
+    )
     entry = SimpleNamespace(entry_id="entry1")
-    hub = SimpleNamespace(inverters=[inverter])
+    hub = SimpleNamespace(inverters=[inverter], meters=[])
 
     with patch.object(dr, "async_get", return_value=registry):
-        _async_register_inverter_devices(hass, entry, hub)
+        _async_register_parent_devices(hass, entry, hub)
 
     assert inverter.device_registry_id == "device-1"
     if has_from_info:
@@ -351,10 +390,10 @@ def test_register_inverter_devices_stops_setup_on_error(hass):
     inverter = SimpleNamespace(
         inverter_unit_id=3, device_info={"identifiers": {(DOMAIN, "inv")}}
     )
-    hub = SimpleNamespace(inverters=[inverter])
+    hub = SimpleNamespace(inverters=[inverter], meters=[])
 
     with (
         patch.object(dr, "async_get", return_value=registry),
         pytest.raises(ConfigEntryError, match="I3: could not register device"),
     ):
-        _async_register_inverter_devices(hass, SimpleNamespace(entry_id="entry1"), hub)
+        _async_register_parent_devices(hass, SimpleNamespace(entry_id="entry1"), hub)
