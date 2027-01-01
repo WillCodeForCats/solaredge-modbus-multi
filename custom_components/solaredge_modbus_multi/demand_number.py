@@ -15,9 +15,13 @@ from homeassistant.components.number import (
 from homeassistant.const import UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import (
+    device_registry as dr,
+    entity_registry as er,
+    issue_registry as ir,
+)
 
-from .const import DemandBillingDayLimit, DemandIntervalLimit
+from .const import DOMAIN, DemandBillingDayLimit, DemandIntervalLimit
 from .coordinator import SolarEdgeConfigEntry, SolarEdgeCoordinator
 from .demand import DemandTracker
 from .entity import SolarEdgeDemandSettingEntity
@@ -119,6 +123,58 @@ class DemandInterval(DemandNumberBase):
     def _valid(self, value: float) -> bool:
         """Return True if the value can be used."""
         return DemandTracker.valid_interval(value)
+
+    def set_default(self) -> None:
+        """Use the default value."""
+        super().set_default()
+        self._check_polling()
+
+    def _set_value(self, value: int) -> None:
+        """Set the value and update the sensors."""
+        super()._set_value(value)
+        self._check_polling()
+
+    async def async_will_remove_from_hass(self) -> None:
+        """Clear the repair issue if this is because the device was disabled."""
+        await super().async_will_remove_from_hass()
+        self._check_polling()
+
+    def _device_disabled(self, hass: HomeAssistant) -> bool:
+        """Return True if the Grid Demand device is disabled."""
+        device = dr.async_get(hass).async_get_child_device_by_identifier(
+            (DOMAIN, f"{self._platform.uid_base}_demand"), self.config_entry_id
+        )
+        return device is not None and device.disabled
+
+    def _check_polling(self) -> None:
+        """Raise a repair issue if polling is too slow to measure any interval.
+
+        There is no issue if the Grid Demand device is disabled.
+        """
+        hass = self.coordinator.hass  # self.hass is not set if disabled
+        issue_id = f"demand_polling_too_slow_{self._platform.uid_base}"
+        polling = self.coordinator.update_interval
+        limit = self._platform.demand.max_boundary_gap
+
+        # Polls are always a little further apart than the polling frequency.
+        if polling < limit or self._device_disabled(hass):
+            ir.async_delete_issue(hass, DOMAIN, issue_id)
+            return
+
+        ir.async_create_issue(
+            hass,
+            DOMAIN,
+            issue_id,
+            is_fixable=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key="demand_polling_too_slow",
+            translation_placeholders={
+                "meter": self._platform.name,
+                "polling": f"{polling.total_seconds():g}",
+                "limit": f"{limit.total_seconds():g}",
+                "interval": str(self._platform.demand.interval),
+            },
+        )
 
 
 class DemandBillingDay(DemandNumberBase):

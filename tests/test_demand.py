@@ -10,12 +10,13 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 from homeassistant.core import State
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.restore_state import RestoredExtraData
 from homeassistant.util import dt as dt_util
 import pytest
 
 from custom_components.solaredge_modbus_multi import demand_select, demand_sensor
-from custom_components.solaredge_modbus_multi.const import DemandMode, MeterRole
+from custom_components.solaredge_modbus_multi.const import DOMAIN, DemandMode, MeterRole
 from custom_components.solaredge_modbus_multi.demand import DemandTracker
 from custom_components.solaredge_modbus_multi.demand_number import (
     DemandBillingDay,
@@ -506,7 +507,11 @@ def _meter(
 
 
 def _coordinator(time=None, success=True):
-    return MagicMock(last_update_success=success, last_update_success_time=time)
+    return MagicMock(
+        last_update_success=success,
+        last_update_success_time=time,
+        update_interval=timedelta(seconds=10),
+    )
 
 
 @pytest.mark.parametrize(
@@ -636,6 +641,53 @@ async def test_change_settings():
 
     assert meter.demand.interval == 30
     assert meter.demand.mode is DemandMode.NET
+
+
+@pytest.mark.parametrize(
+    ("polling", "interval", "limit"),
+    [
+        (89, 15, None),
+        (90, 15, "90"),
+        (300, 15, "90"),
+        (90, 30, None),
+        (30, 5, "30"),
+    ],
+)
+async def test_slow_polling_issue(hass, polling, interval, limit):
+    """Test a repair issue if polling is too slow to measure the interval."""
+    coordinator = _coordinator()
+    coordinator.hass = hass
+    coordinator.update_interval = timedelta(seconds=polling)
+
+    entry = SimpleNamespace(entry_id="entry1")
+    await DemandInterval(_meter(), entry, coordinator).async_set_native_value(interval)
+
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, "demand_polling_too_slow_I1M1")
+    if limit is None:
+        assert issue is None
+    else:
+        assert issue.translation_placeholders == {
+            "meter": "Solaredge I1 M1",
+            "polling": str(polling),
+            "limit": limit,
+            "interval": str(interval),
+        }
+
+
+async def test_slow_polling_issue_follows_the_interval(hass):
+    """Test the default is checked if disabled, and a longer interval clears it."""
+    coordinator = _coordinator()
+    coordinator.hass = hass
+    coordinator.update_interval = timedelta(seconds=300)
+    entry = SimpleNamespace(entry_id="entry1")
+    interval = DemandInterval(_meter(), entry, coordinator)
+    issues = ir.async_get(hass)
+
+    interval.set_default()
+    assert issues.async_get_issue(DOMAIN, "demand_polling_too_slow_I1M1")
+
+    await interval.async_set_native_value(60)
+    assert issues.async_get_issue(DOMAIN, "demand_polling_too_slow_I1M1") is None
 
 
 @pytest.mark.parametrize("value", [1, 7, 7.5, 15.5, 22.5, 45.5, 50, 1441])

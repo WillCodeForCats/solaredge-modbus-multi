@@ -10,7 +10,7 @@ from unittest.mock import MagicMock, patch
 
 from homeassistant.components.diagnostics import REDACTED
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import STATE_UNAVAILABLE
+from homeassistant.const import CONF_SCAN_INTERVAL, STATE_UNAVAILABLE
 from homeassistant.exceptions import ConfigEntryError, HomeAssistantError
 from homeassistant.helpers import (
     device_registry as dr,
@@ -405,6 +405,35 @@ async def test_grid_demand_settings_survive_reload_while_offline(hass, connectio
     assert demand.billing_day == 17
     assert demand.mode is DemandMode.NET
     assert demand.peak(today) == peak
+
+
+async def test_slow_polling_issue_follows_the_demand_device(hass, connection):
+    """Disabling the Grid Demand device clears the issue, and it stays cleared."""
+    entry = await _setup(hass, {**ALL_OPTIONS, CONF_SCAN_INTERVAL: 300})
+    uid = "SE10K-RWS_7E123456_M1"
+    issue = (DOMAIN, f"demand_polling_too_slow_{uid}")
+    issues = ir.async_get(hass)
+    device_registry = dr.async_get(hass)
+    device = device_registry.async_get_child_device_by_identifier(
+        (DOMAIN, f"{uid}_demand"), entry.entry_id
+    )
+    assert issues.async_get_issue(*issue)
+
+    device_registry.async_update_device(
+        device.id, disabled_by=dr.DeviceEntryDisabler.USER
+    )
+    await hass.async_block_till_done()
+    assert issues.async_get_issue(*issue) is None
+
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert issues.async_get_issue(*issue) is None
+
+    device_registry.async_update_device(device.id, disabled_by=None)
+    await hass.async_block_till_done()
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert issues.async_get_issue(*issue)
 
 
 @pytest.mark.parametrize("has_from_info", [True, False])

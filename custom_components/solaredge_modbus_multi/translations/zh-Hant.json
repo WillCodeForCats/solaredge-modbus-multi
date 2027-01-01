@@ -240,6 +240,10 @@
     "deprecated_keep_modbus_open": {
       "title": "「保持 Modbus 連線開啟」選項已被取代",
       "description": "「保持 Modbus 連線開啟」選項已被此整合設定中的「輪詢後關閉連線」取代。若需要相同的行為，請查看新的選項。"
+    },
+    "demand_polling_too_slow": {
+      "title": "輪詢過慢，無法測量 Grid Demand（{meter}）",
+      "description": "無法測量 {meter} 的 Grid Demand，因為輪詢頻率為 {polling} 秒。對於 {interval} 分鐘的間隔，它必須小於 {limit} 秒。\n\n請在此整合的設定中減小「輪詢頻率」，或在 Grid Demand 裝置上設定更長的 Interval。若您不使用 Grid Demand，請停用其裝置。"
     }
   }
 }

@@ -240,6 +240,10 @@
     "deprecated_keep_modbus_open": {
       "title": "Opțiunea Menține Conexiunea Modbus Deschisă a Fost Înlocuită",
       "description": "Opțiunea „Menține Conexiunea Modbus Deschisă” a fost înlocuită cu „Închide Conexiunea După Interogare” în configurația acestei integrări. Verificați noua opțiune dacă aveți nevoie de același comportament."
+    },
+    "demand_polling_too_slow": {
+      "title": "Interogare Prea Lentă pentru Grid Demand ({meter})",
+      "description": "Grid Demand pentru {meter} nu poate fi măsurat, deoarece frecvența de interogare este de {polling} secunde. Trebuie să fie sub {limit} secunde pentru un interval de {interval} minute.\n\nReduceți „Frecvență de Interogare” în configurația acestei integrări sau setați un Interval mai lung pe dispozitivul Grid Demand. Dacă nu utilizați Grid Demand, dezactivați dispozitivul acestuia."
     }
   }
 }

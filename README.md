@@ -74,6 +74,9 @@ is subtracted can be set to match your utility.
 A Consumption meter can't be used, because it measures the home's total load, including what solar and batteries supply,
 and not what comes from the grid.
 
+The polling frequency must be shorter than 10% of the interval, which is 90 seconds for 15 minutes. If it isn't, demand
+can't be measured and a repair issue is shown. If you don't use Grid Demand, disable its device.
+
 See [Grid Demand Tracking](https://github.com/WillCodeForCats/solaredge-modbus-multi/wiki/Grid-Demand-Tracking) in the wiki for details.
 
 <!-- ha-marketplace:exclude-start -->

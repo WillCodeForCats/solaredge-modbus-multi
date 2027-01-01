@@ -82,6 +82,11 @@ class DemandTracker:
         )
 
     @property
+    def max_boundary_gap(self) -> timedelta:
+        """Return the longest time between readings that can measure an interval."""
+        return timedelta(minutes=self.interval) * MAX_BOUNDARY_GAP
+
+    @property
     def demand(self) -> float | None:
         """Return the demand in kW of the last completed interval."""
         if self.mode is None or self._demand is None:
@@ -191,7 +196,7 @@ class DemandTracker:
     ) -> None:
         """Complete the current interval and begin the one at start."""
         length = timedelta(minutes=self.interval)
-        boundary = self._energy_at(start, time, energy, length * MAX_BOUNDARY_GAP)
+        boundary = self._energy_at(start, time, energy, self.max_boundary_gap)
 
         self._demand = None
         if (

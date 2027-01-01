@@ -240,6 +240,10 @@
     "deprecated_keep_modbus_open": {
       "title": "Alternativet Håll Modbus-anslutningen öppen har ersatts",
       "description": "Alternativet \"Håll Modbus-anslutningen öppen\" har ersatts av \"Stäng anslutningen efter avfrågning\" i den här integrationens konfiguration. Granska det nya alternativet om du behöver samma beteende."
+    },
+    "demand_polling_too_slow": {
+      "title": "Avfrågningen är för långsam för Grid Demand ({meter})",
+      "description": "Grid Demand för {meter} kan inte mätas eftersom avfrågningsfrekvensen är {polling} sekunder. Den måste vara kortare än {limit} sekunder för ett intervall på {interval} minuter.\n\nMinska \"Avfrågningsfrekvens\" i den här integrationens konfiguration, eller ställ in ett längre Interval på enheten Grid Demand. Om du inte använder Grid Demand kan du inaktivera dess enhet."
     }
   }
 }

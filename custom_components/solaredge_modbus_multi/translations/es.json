@@ -240,6 +240,10 @@
     "deprecated_keep_modbus_open": {
       "title": "Se reemplazó la opción Mantener abierta la conexión Modbus",
       "description": "La opción \"Mantener abierta la conexión Modbus\" ha sido reemplazada por \"Cerrar la conexión después de sondear\" en la configuración de esta integración. Revise la nueva opción si necesita el mismo comportamiento."
+    },
+    "demand_polling_too_slow": {
+      "title": "Sondeo demasiado lento para Grid Demand ({meter})",
+      "description": "No se puede medir Grid Demand para {meter} porque la frecuencia de sondeo es de {polling} segundos. Debe ser inferior a {limit} segundos para un intervalo de {interval} minutos.\n\nReduzca \"Frecuencia de sondeo\" en la configuración de esta integración o establezca un Interval más largo en el dispositivo Grid Demand. Si no usa Grid Demand, deshabilite su dispositivo."
     }
   }
 }

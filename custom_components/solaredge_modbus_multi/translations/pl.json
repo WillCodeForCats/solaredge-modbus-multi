@@ -240,6 +240,10 @@
     "deprecated_keep_modbus_open": {
       "title": "Opcja \"Pozostaw połączenie Modbus otwarte\" zastąpiona",
       "description": "Opcja \"Pozostaw połączenie Modbus otwarte\" została zastąpiona opcją \"Zamknij połączenie po odczycie\" w konfiguracji tej integracji. Sprawdź nową opcję, jeśli potrzebujesz tego samego zachowania."
+    },
+    "demand_polling_too_slow": {
+      "title": "Odczyt zbyt wolny dla Grid Demand ({meter})",
+      "description": "Nie można zmierzyć Grid Demand dla {meter}, ponieważ częstotliwość odczytu wynosi {polling} s. Dla interwału {interval} min musi być krótsza niż {limit} s.\n\nZmniejsz wartość \"Częstotliwość odczytu\" w konfiguracji tej integracji lub ustaw dłuższy Interval na urządzeniu Grid Demand. Jeśli nie używasz Grid Demand, wyłącz jego urządzenie."
     }
   }
 }

@@ -240,6 +240,10 @@
     "deprecated_keep_modbus_open": {
       "title": "Indstillingen \"Hold Modbus-forbindelsen åben\" er erstattet",
       "description": "Indstillingen \"Hold Modbus-forbindelsen åben\" er blevet erstattet af \"Luk forbindelsen efter polling\" i denne integrations konfiguration. Gennemgå den nye indstilling, hvis du har brug for den samme funktionsmåde."
+    },
+    "demand_polling_too_slow": {
+      "title": "Polling er for langsom til Grid Demand ({meter})",
+      "description": "Grid Demand for {meter} kan ikke måles, fordi pollingfrekvensen er {polling} sekunder. Den skal være under {limit} sekunder for et interval på {interval} minutter.\n\nReducer \"Pollingfrekvens\" i denne integrations konfiguration, eller indstil et længere Interval på enheden Grid Demand. Hvis du ikke bruger Grid Demand, kan du deaktivere enheden."
     }
   }
 }

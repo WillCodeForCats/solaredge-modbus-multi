@@ -240,6 +240,10 @@
     "deprecated_keep_modbus_open": {
       "title": "Option « Garder la connexion Modbus ouverte » remplacée",
       "description": "L'option « Garder la connexion Modbus ouverte » a été remplacée par « Fermer la connexion après le rafraichissement » dans la configuration de cette intégration. Consultez la nouvelle option si vous avez besoin du même comportement."
+    },
+    "demand_polling_too_slow": {
+      "title": "Rafraichissement trop lent pour Grid Demand ({meter})",
+      "description": "Grid Demand pour {meter} ne peut pas être mesuré, car la fréquence de rafraichissement est de {polling} secondes. Elle doit être inférieure à {limit} secondes pour un intervalle de {interval} minutes.\n\nRéduisez « Fréquence de rafraichissement » dans la configuration de cette intégration, ou définissez un Interval plus long sur l'appareil Grid Demand. Si vous n'utilisez pas Grid Demand, désactivez son appareil."
     }
   }
 }
