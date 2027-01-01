@@ -86,6 +86,9 @@ Export+Import meter has a Grid Demand device that calculates it from the meter's
 - **Measurement** sets how the energy is counted. Import Only (default) ignores export. Import Minus Export subtracts
   the energy exported during the same interval. Check with your utility for which one applies.
 
+A Consumption meter can't be used, because it measures the home's total load, including what solar and batteries supply,
+and not what comes from the grid.
+
 An interval that starts or ends during an outage longer than 10% of the interval (90 seconds for 15 minutes) is skipped. The polling
 frequency must also be shorter than that. Your utility uses its own meter, so expect small differences from your bill.
 
