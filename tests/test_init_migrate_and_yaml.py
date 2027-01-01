@@ -124,6 +124,20 @@ async def test_migrate_from_version_2_2(hass):
     assert entry.options == {"detect_meters": True}
 
 
+@pytest.mark.parametrize(("minor_version", "logged"), [(2, True), (99, False)])
+async def test_migrated_is_logged_only_if_migrated(hass, caplog, minor_version, logged):
+    """A newer minor version is accepted unchanged, without a warning."""
+    data = {"name": "S", "host": "192.0.2.10", "port": 1502}
+    entry = _entry(hass, 2, minor_version, data, {"detect_meters": True})
+
+    assert await async_migrate_entry(hass, entry)
+
+    assert ("Migrated to config version" in caplog.text) is logged
+    assert entry.minor_version == (3 if logged else minor_version)
+    assert entry.data == data
+    assert entry.options == {"detect_meters": True}
+
+
 async def test_migrate_refuses_future_version(hass):
     """Entries from a newer major version are not migrated."""
     entry = _entry(hass, 3, 0, {"name": "S", "host": "h", "port": 1})
